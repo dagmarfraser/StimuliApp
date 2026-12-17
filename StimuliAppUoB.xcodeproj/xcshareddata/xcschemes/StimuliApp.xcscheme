@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "9696A68B21E3D4F700FE5C56"
-               BuildableName = "StimuliApp.app"
-               BlueprintName = "StimuliApp"
-               ReferencedContainer = "container:StimuliApp.xcodeproj">
+               BuildableName = "StimuliAppUoB.app"
+               BlueprintName = "StimuliAppUoB"
+               ReferencedContainer = "container:StimuliAppUoB.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -31,9 +31,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9696A68B21E3D4F700FE5C56"
-            BuildableName = "StimuliApp.app"
-            BlueprintName = "StimuliApp"
-            ReferencedContainer = "container:StimuliApp.xcodeproj">
+            BuildableName = "StimuliAppUoB.app"
+            BlueprintName = "StimuliAppUoB"
+            ReferencedContainer = "container:StimuliAppUoB.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -54,9 +54,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9696A68B21E3D4F700FE5C56"
-            BuildableName = "StimuliApp.app"
-            BlueprintName = "StimuliApp"
-            ReferencedContainer = "container:StimuliApp.xcodeproj">
+            BuildableName = "StimuliAppUoB.app"
+            BlueprintName = "StimuliAppUoB"
+            ReferencedContainer = "container:StimuliAppUoB.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -71,9 +71,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9696A68B21E3D4F700FE5C56"
-            BuildableName = "StimuliApp.app"
-            BlueprintName = "StimuliApp"
-            ReferencedContainer = "container:StimuliApp.xcodeproj">
+            BuildableName = "StimuliAppUoB.app"
+            BlueprintName = "StimuliAppUoB"
+            ReferencedContainer = "container:StimuliAppUoB.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

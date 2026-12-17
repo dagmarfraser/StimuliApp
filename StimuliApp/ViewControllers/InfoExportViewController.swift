@@ -3,6 +3,7 @@
 
 import UIKit
 import MessageUI
+import UniformTypeIdentifiers // For newer iOS file interactions
 
 class InfoExportViewController: UIViewController {
 
@@ -13,6 +14,12 @@ class InfoExportViewController: UIViewController {
     @IBOutlet weak var button: UIButton!
     @IBAction func buttonPressed(_ sender: Any) {
         buttonAction()
+    }
+    
+    // Add a file export button
+    @IBOutlet weak var exportFileButton: UIButton?
+    @IBAction func exportFileButtonPressed(_ sender: Any) {
+        exportToFiles()
     }
 
     var infoExport: InfoExport
@@ -110,6 +117,125 @@ class InfoExportViewController: UIViewController {
     private func shuffle() {
         Task.shared.error = Task.shared.createSection(section: Flow.shared.section, test: Flow.shared.test)
         setting()
+    }
+    
+    private func exportToFiles() {
+        // Get the Documents directory
+        let documentsDirectory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        
+        // For better file sharing compatibility, we'll export to Documents root
+        // rather than a subdirectory
+        let exportPrefix = "StimuliApp_Result_"
+        
+        // Export the current result
+        let result = Flow.shared.result
+        let resultName = result.name.string.replacingOccurrences(of: " ", with: "_")
+        let dateString = result.dateStringForFile
+        let fileName = "\(resultName)_\(dateString)"
+        
+        // Export main result data - directly to Documents directory
+        let resultFilePath = documentsDirectory.appendingPathComponent("\(exportPrefix)\(fileName).txt")
+        do {
+            try result.data.write(to: resultFilePath, atomically: true, encoding: .utf8)
+            
+            // Explicitly set file protection to none for better file sharing access
+            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.none], 
+                                                  ofItemAtPath: resultFilePath.path)
+            print("Exported result data to: \(resultFilePath.path)")
+        } catch {
+            print("Error exporting result data: \(error)")
+        }
+        
+        // Export CSV files - directly to Documents directory
+        var exportedFiles: [String] = [resultFilePath.lastPathComponent]
+        for (index, csvData) in result.csvs.enumerated() {
+            if index < result.csvNames.count {
+                let csvName = result.csvNames[index]
+                let csvFilePath = documentsDirectory.appendingPathComponent("\(exportPrefix)\(fileName)_\(csvName).stimuli.csv")
+                do {
+                    try csvData.write(to: csvFilePath, atomically: true, encoding: .utf8)
+                    
+                    // Explicitly set file protection to none for better file sharing access
+                    try FileManager.default.setAttributes([.protectionKey: FileProtectionType.none], 
+                                                          ofItemAtPath: csvFilePath.path)
+                    exportedFiles.append(csvFilePath.lastPathComponent)
+                    print("Exported CSV to: \(csvFilePath.path)")
+                } catch {
+                    print("Error exporting CSV: \(error)")
+                }
+            }
+        }
+        
+        // Force a refresh of the file system to ensure files are visible
+        forceFileSystemRefresh()
+        
+        // Show success alert
+        let alert = UIAlertController(
+            title: "Files Saved", 
+            message: "\(exportedFiles.count) files have been exported to the Documents folder.\n\nAccess these files by:\n1. Connecting your iPad to a computer via USB\n2. Opening Finder and selecting your iPad\n3. Click on the Files tab and select StimuliApp", 
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        self.present(alert, animated: true)
+    }
+    
+    // Helper method to force a refresh of the file system
+    private func forceFileSystemRefresh() {
+        do {
+            // Get the Documents directory
+            let documentsDirectory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+            
+            // Create a signal file that will trigger a refresh in the file sharing system
+            let signalFile = documentsDirectory.appendingPathComponent(".refresh_filesharing")
+            
+            // Write a timestamp to the file
+            let timestamp = "File sharing refresh signal: \(Date())"
+            try timestamp.write(to: signalFile, atomically: true, encoding: .utf8)
+            
+            // Set file protection to none for better file sharing access
+            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.none], 
+                                                  ofItemAtPath: signalFile.path)
+            
+            // Force a sync of the file system
+            print("Forcing file system sync")
+            
+            // Create a special index file to help with file sharing discovery
+            let indexFile = documentsDirectory.appendingPathComponent("StimuliApp_FileIndex.txt")
+            let indexContent = "StimuliApp Export Files:\n\n" + 
+                              "This file helps ensure your exported data is visible via File Sharing.\n" +
+                              "Last export: \(Date())\n\n" +
+                              "If you're having trouble seeing your files:\n" +
+                              "1. Disconnect and reconnect your iPad\n" +
+                              "2. Restart the StimuliApp\n" +
+                              "3. Restart your Mac's Finder\n\n" +
+                              "Technical support: d.s.fraser@bham.ac.uk"
+            
+            try indexContent.write(to: indexFile, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.none], 
+                                                  ofItemAtPath: indexFile.path)
+            
+            // Also create the system metadata file
+            FileManager.default.createFile(
+                atPath: documentsDirectory.appendingPathComponent(".com.apple.mobile_container_manager.metadata.plist").path, 
+                contents: nil, 
+                attributes: [.protectionKey: FileProtectionType.none])
+            
+            // Give the system a moment to register the change
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                // Then delete the signal file
+                try? FileManager.default.removeItem(at: signalFile)
+                
+                // List files in Documents directory after refresh
+                do {
+                    let documentsContents = try FileManager.default.contentsOfDirectory(at: documentsDirectory, includingPropertiesForKeys: nil)
+                    print("Documents directory after refresh contains: \(documentsContents.map { $0.lastPathComponent })")
+                } catch {
+                    print("Error listing files after refresh: \(error)")
+                }
+            }
+        } catch {
+            print("Error refreshing file sharing visibility: \(error)")
+        }
     }
 }
 

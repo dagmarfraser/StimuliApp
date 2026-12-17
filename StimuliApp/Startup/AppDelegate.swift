@@ -39,6 +39,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func isFirstLaunch() -> Bool {
+        // To force loading demo tests, uncomment the line below:
+        // UserDefaults.standard.set(false, forKey: "HasLaunched")
         if !UserDefaults.standard.bool(forKey: "HasLaunched") {
             UserDefaults.standard.set(true, forKey: "HasLaunched")
             UserDefaults.standard.synchronize()
@@ -51,6 +53,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         loadJson(fileName: "motionDiscriminationDemo")
         loadJson(fileName: "contrastDiscriminationDemo")
         loadJson(fileName: "soundDiscriminationDemo")
+        loadJson(fileName: "demoTestEllipse")
+        loadJson(fileName: "betaTestv002")
     }
 
 

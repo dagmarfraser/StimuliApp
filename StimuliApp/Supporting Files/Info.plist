@@ -14,7 +14,7 @@
 			<key>CFBundleTypeName</key>
 			<string>Text</string>
 			<key>CFBundleTypeRole</key>
-			<string></string>
+			<string>Viewer</string>
 			<key>LSHandlerRank</key>
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
@@ -28,12 +28,27 @@
 			<key>CFBundleTypeName</key>
 			<string>Test extension</string>
 			<key>CFBundleTypeRole</key>
-			<string></string>
+			<string>Owner</string>
 			<key>LSHandlerRank</key>
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.idibaps.stimulitest</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeIconFiles</key>
+			<array/>
+			<key>CFBundleTypeName</key>
+			<string>StimuliApp CSV</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.idibaps.stimuliapp.csv</string>
+				<string>public.comma-separated-values-text</string>
 			</array>
 		</dict>
 	</array>
@@ -114,6 +129,30 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>stimulitest</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.text</string>
+				<string>public.comma-separated-values-text</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>StimuliApp Data CSV</string>
+			<key>UTTypeIconFiles</key>
+			<array/>
+			<key>UTTypeIdentifier</key>
+			<string>com.idibaps.stimuliapp.csv</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>csv</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>text/csv</string>
 				</array>
 			</dict>
 		</dict>

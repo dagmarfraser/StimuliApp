@@ -14,6 +14,9 @@ class MenuViewController: UIViewController {
     @IBOutlet weak var titleLabel: UILabel!
     @IBOutlet weak var separatorTitleView: UIView!
     @IBOutlet weak var groupTitleView: UIView!
+    
+    private var deleteSelectedButton: UIBarButtonItem?
+    private var savedBackButton: UIBarButtonItem?
 
     var menu: Menu
 
@@ -115,10 +118,80 @@ class MenuViewController: UIViewController {
     @objc private func toggleEditing() {
         self.tableView.setEditing(!self.tableView.isEditing, animated: true)
         navigationItem.rightBarButtonItem?.title = self.tableView.isEditing ? "Done" : "Edit"
+        
+        if let resultsMenu = menu as? ResultsMenu {
+            if self.tableView.isEditing {
+                // Enable multiple selection
+                self.tableView.allowsMultipleSelectionDuringEditing = true
+                
+                // Save the current back button
+                savedBackButton = navigationItem.leftBarButtonItem
+                
+                // Create Delete Selected button
+                deleteSelectedButton = UIBarButtonItem(title: "Delete Selected",
+                                                     style: .plain,
+                                                     target: self,
+                                                     action: #selector(deleteSelected))
+                deleteSelectedButton?.tintColor = Color.selection.toUIColor
+                deleteSelectedButton?.setTitleTextAttributes([
+                    NSAttributedString.Key.font: UIFont.boldSystemFont(ofSize: 17)
+                    ], for: .normal)
+                
+                // Initially disable since nothing is selected
+                deleteSelectedButton?.isEnabled = false
+                navigationItem.leftBarButtonItem = deleteSelectedButton
+            } else {
+                // Disable multiple selection
+                self.tableView.allowsMultipleSelectionDuringEditing = false
+                
+                // Restore back button
+                navigationItem.leftBarButtonItem = savedBackButton
+                
+                // Clear selections
+                print("Exiting edit mode, clearing \(resultsMenu.selectedResults.count) selections")
+                resultsMenu.clearSelectedResults()
+                
+                // Clear selected rows in table view
+                if let selectedRows = tableView.indexPathsForSelectedRows {
+                    print("Deselecting \(selectedRows.count) rows in table view")
+                    for indexPath in selectedRows {
+                        tableView.deselectRow(at: indexPath, animated: false)
+                    }
+                }
+            }
+        }
     }
 
     @objc private func infoExport() {
         Flow.shared.navigate(to: InfoExport(type: .exportTest))
+    }
+    
+    @objc private func deleteSelected() {
+        if let resultsMenu = menu as? ResultsMenu {
+            if resultsMenu.selectedResults.isEmpty {
+                print("No results selected for deletion")
+                return
+            }
+            
+            // Show confirmation dialog
+            let count = resultsMenu.selectedResults.count
+            print("Confirming deletion of \(count) results")
+            let message = "Are you sure you want to delete \(count) selected result\(count > 1 ? "s" : "")?"
+            
+            showAlertDelete(title: "Delete Selected Results", message: message, action: { _ in
+                print("Starting deletion of \(count) results")
+                resultsMenu.deleteSelectedResults()
+                
+                // Reset UI state
+                print("Refreshing menu after deletion")
+                resultsMenu.setting()
+                self.tableView.reloadData()
+                
+                // Update delete button state
+                self.deleteSelectedButton?.isEnabled = false
+                print("Deletion process completed")
+            })
+        }
     }
 
     private func preview() {
@@ -358,9 +431,43 @@ extension MenuViewController: UITableViewDelegate, UITableViewDataSource {
 
     //select cell
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-
-        let option = menu.option(at: indexPath)
-        Flow.shared.navigate(to: option.nextScreen())
+        if let resultsMenu = menu as? ResultsMenu, tableView.isEditing {
+            print("Selected row at indexPath: \(indexPath.section), \(indexPath.row)")
+            
+            // Use indexPath-based lookup instead of name-based lookup
+            if let result = resultsMenu.findResultByIndexPath(indexPath) {
+                // Check if this result ID is already in the set
+                let alreadySelected = resultsMenu.selectedResults.contains(result.id)
+                print("Result ID \(result.id) already selected? \(alreadySelected)")
+                
+                resultsMenu.addSelectedResult(result)
+                print("Added to selection: \(result.id)")
+                print("Now have \(resultsMenu.selectedResults.count) selected results: \(Array(resultsMenu.selectedResults))")
+                deleteSelectedButton?.isEnabled = !resultsMenu.selectedResults.isEmpty
+            } else {
+                print("Failed to find result for indexPath: \(indexPath)")
+            }
+        } else {
+            let option = menu.option(at: indexPath)
+            Flow.shared.navigate(to: option.nextScreen())
+        }
+    }
+    
+    //deselect cell
+    func tableView(_ tableView: UITableView, didDeselectRowAt indexPath: IndexPath) {
+        if let resultsMenu = menu as? ResultsMenu, tableView.isEditing {
+            print("Deselected row at indexPath: \(indexPath.section), \(indexPath.row)")
+            
+            // Use indexPath-based lookup instead of name-based lookup
+            if let result = resultsMenu.findResultByIndexPath(indexPath) {
+                resultsMenu.removeSelectedResult(result)
+                print("Removed from selection: \(result.id)")
+                print("Now have \(resultsMenu.selectedResults.count) selected results: \(Array(resultsMenu.selectedResults))")
+                deleteSelectedButton?.isEnabled = !resultsMenu.selectedResults.isEmpty
+            } else {
+                print("Failed to find result for deselected indexPath: \(indexPath)")
+            }
+        }
     }
 
     //can edit?

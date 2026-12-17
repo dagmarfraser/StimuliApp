@@ -1,5 +1,8 @@
 //  StimuliApp is licensed under the MIT License.
 //  Copyright © 2020 Rafael Marín. All rights reserved.
+//  Adapted by Dagmar Scott Fraser in 2025
+//  Added enhanced touch recovery to include force, and pen attitude
+//  Added real time trails to touch events ising trailRender in Functions.metal
 
 import Foundation
 import MetalKit
@@ -75,6 +78,201 @@ class DisplayRender {
     var responseInTitle: Bool = false
 
     var needToSync: Bool = false
+    
+    // Existing trail-related properties
+    var trails: [TrailPoint] = []
+    let maxTrailPoints = 1000 // Consider making this configurable
+    var trailDecayRate: Float = 0.99  // Increased decay rate for longer-lasting trails
+    var maxEffectivePoints = 60 // Set to ~0.25s at 240Hz sampling rate (60 points)
+     
+     // New buffer-related properties
+     var trailBuffer: MTLBuffer?
+     
+     // Add timestamp for controlling buffer update frequency
+     var lastTrailBufferUpdate: TimeInterval = 0
+    
+    // Modify existing trail-related properties
+    struct TrailPoint {
+        var position: SIMD2<Float>
+        var opacity: Float
+        var isCurrentPosition: Bool // Flag to indicate if this is the current nib position
+    }
+    
+    // Current nib position for debugging
+    var currentNibPosition: SIMD2<Float>? = nil
+
+    func prepareTrailBuffer(device: MTLDevice) {
+        // Create a buffer large enough to hold the maximum number of trail points
+        let bufferSize = MemoryLayout<TrailPoint>.stride * maxTrailPoints
+        trailBuffer = device.makeBuffer(length: bufferSize, options: [.storageModeShared])
+        
+        // Initialize empty trails
+        trails = []
+        currentNibPosition = nil
+        updateTrailBuffer()
+    }
+    
+    func addTrailPoint(_ point: SIMD2<Float>) {
+        // Simplified adaptive sampling based on distance only
+        if let lastPoint = trails.last {
+            let distance = length(lastPoint.position - point)
+            // Fixed threshold for better performance, simpler logic
+            if distance < 4.0 {
+                // Update just the current position marker without adding a new trail point
+                updateCurrentPositionMarker(point)
+                return
+            }
+        }
+        
+        // Track current nib position
+        currentNibPosition = point
+        
+        // Add trail point with initial opacity
+        let newPoint = TrailPoint(position: point, opacity: 0.95, isCurrentPosition: false)
+        trails.append(newPoint)
+        
+        // Update the current position marker
+        updateCurrentPositionMarker(point)
+        
+        // Apply uniform decay to all points - simpler and more efficient
+        for i in 0..<trails.count {
+            trails[i].opacity *= trailDecayRate
+        }
+        
+        // Single filter pass for both opacity and max count
+        
+        // If we have too many points, combine the filtering operations
+        if trails.count > maxEffectivePoints {
+            // First, filter out low opacity points
+            trails = trails.filter { $0.opacity > 0.05 || $0.isCurrentPosition }
+            
+            // Then if still too many, trim to the maximum allowed
+            if trails.count > maxEffectivePoints {
+                // Keep all current position markers and most recent points
+                let markers = trails.filter { $0.isCurrentPosition }
+                let regularPoints = trails.filter { !$0.isCurrentPosition }
+                                .suffix(maxEffectivePoints - markers.count)
+                
+                trails = Array(regularPoints) + markers
+            }
+        }
+        
+        // Update buffer only when we've actually modified the trail points
+        updateTrailBuffer()
+    }
+    
+    // Helper method to update current position marker
+    private func updateCurrentPositionMarker(_ point: SIMD2<Float>) {
+        // Remove any existing current position markers
+        trails = trails.filter { !$0.isCurrentPosition }
+        
+        // Add a new current position marker
+        let currentMarker = TrailPoint(position: point, opacity: 1.0, isCurrentPosition: true)
+        trails.append(currentMarker)
+    }
+
+    func updateTrailBuffer() {
+        guard let buffer = trailBuffer, !trails.isEmpty else { return }
+        
+        // Simplified buffer update - no complex sampling logic
+        // The points are already filtered in addTrailPoint
+        
+        let bufferPointer = buffer.contents().bindMemory(to: TrailPoint.self, capacity: maxTrailPoints)
+        
+        // Zero out the buffer first to prevent stale data
+        for i in 0..<maxTrailPoints {
+            bufferPointer[i] = TrailPoint(position: SIMD2<Float>(0, 0), opacity: 0, isCurrentPosition: false)
+        }
+        
+        // Copy trail points directly to the buffer without additional processing
+        // We've already filtered and sampled the points in addTrailPoint
+        for (index, trail) in trails.enumerated() {
+            if index < maxTrailPoints {
+                bufferPointer[index] = trail
+            }
+        }
+    }
+    
+    // Add this new batch processing method for more efficient trail handling
+    func processTrailPointBatch(_ points: [SIMD2<Float>]) {
+        guard !points.isEmpty else { return }
+        
+        // Process points in batch to reduce overhead
+        var newPoints: [SIMD2<Float>] = []
+        var currentPoint: SIMD2<Float>? = nil
+        
+        // First pass - apply distance filtering to avoid redundant points
+        if let lastPoint = trails.last?.position {
+            for point in points {
+                let distance = length(lastPoint - point)
+                if distance >= 4.0 { // Simple distance threshold
+                    newPoints.append(point)
+                }
+                currentPoint = point // Always track current position
+            }
+        } else {
+            // No existing trail points - use all provided points
+            newPoints = points
+            currentPoint = points.last
+        }
+        
+        // Second pass - add trail points from filtered set
+        for point in newPoints {
+            let newPoint = TrailPoint(position: point, opacity: 0.95, isCurrentPosition: false)
+            trails.append(newPoint)
+        }
+        
+        // Add current position marker (separate from trail points)
+        if let currentPoint = currentPoint {
+            // Remove any existing current position markers
+            trails = trails.filter { !$0.isCurrentPosition }
+            
+            // Add the new current position marker
+            let currentMarker = TrailPoint(position: currentPoint, opacity: 1.0, isCurrentPosition: true)
+            trails.append(currentMarker)
+            
+            // Update current nib position for debugging
+            currentNibPosition = currentPoint
+        }
+        
+        // Apply uniform decay to all points
+        for i in 0..<trails.count {
+            trails[i].opacity *= trailDecayRate
+        }
+        
+        // Filter low opacity points and enforce maximum trail length
+        // Combine these operations for better performance
+        trails = trails.filter { $0.opacity > 0.05 || $0.isCurrentPosition }
+        
+        // Trim to maximum length if necessary
+        if trails.count > maxEffectivePoints {
+            let markers = trails.filter { $0.isCurrentPosition }
+            let regularPoints = trails.filter { !$0.isCurrentPosition }
+                           .suffix(maxEffectivePoints - markers.count)
+            
+            trails = Array(regularPoints) + markers
+        }
+        
+        // We only trigger buffer update once per frame in the update() method,
+        // not here, for better performance
+        // updateTrailBuffer() - removed to avoid redundant updates
+    }
+    
+    func clearTrails() {
+        trails = []
+        
+        // Ensure buffer is completely cleared
+        guard let buffer = trailBuffer else { return }
+        let bufferPointer = buffer.contents().bindMemory(to: TrailPoint.self, capacity: maxTrailPoints)
+        
+        for i in 0..<maxTrailPoints {
+            bufferPointer[i] = TrailPoint(position: SIMD2<Float>(0, 0), opacity: 0, isCurrentPosition: false)
+        }
+        
+        // Reset current nib position
+        currentNibPosition = nil
+    }
+    
 
     // MARK: - Init
     init(device: MTLDevice, size: CGSize, previewScene: Bool) {
@@ -82,12 +280,24 @@ class DisplayRender {
         self.size = size
         self.previewScene = previewScene
 
+        // Initialize lastTrailBufferUpdate with current time
+        lastTrailBufferUpdate = CACurrentMediaTime()
+        
+        // Prepare trail buffer once during initialization
+        prepareTrailBuffer(device: device)
+        
         initSceneZero()
     }
 
     func initSceneZero() {
         Task.shared.sectionTask = Task.shared.sectionZeroTask
         Task.shared.sceneTask = Task.shared.sectionZeroTask.sceneTasks[0]
+
+        // Initialize trails if needed
+        if Task.shared.sceneTask.responseType == .path {
+            clearTrails()
+            prepareTrailBuffer(device: device)
+        }
 
         // in the first scene we give time to initialize the device and everything, so we use a queue
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: {
@@ -124,9 +334,17 @@ class DisplayRender {
         objectsTouched = nil
         responded = false
 
+        // Store reference to previous scene task for comparison
+        let previousResponseType = Task.shared.sceneTask.responseType
+        
         let trial = Task.shared.sectionTask.currentTrial
-
         Task.shared.sceneTask = Task.shared.sectionTask.sceneTasks[Task.shared.sectionTask.sceneNumber]
+        
+        // Clear trails when starting a new scene to prevent visual artifacts
+        // Only clear if current or previous scene involves path responses
+        if previousResponseType == .path || Task.shared.sceneTask.responseType == .path {
+            clearTrails()
+        }
 
         Task.shared.responseMovingObject = nil
         
@@ -146,6 +364,7 @@ class DisplayRender {
         displayRenderDelegate?.settingTimeLabel()
 
         displayRenderDelegate?.playAudios(audio: Task.shared.sceneTask.audioFloats[trial])
+        
     }
 
     func update() -> Bool {
@@ -164,6 +383,14 @@ class DisplayRender {
         }
         
         updateLabel()
+        
+        // Only update the trail buffer at 60Hz even on 120Hz/240Hz displays
+        // This reduces GPU load while still providing smooth visuals
+        let currentTime = CACurrentMediaTime()
+        if !trails.isEmpty && currentTime - lastTrailBufferUpdate >= 1.0/60.0 {
+            updateTrailBuffer()
+            lastTrailBufferUpdate = currentTime
+        }
 
         let currentTrial = Task.shared.sectionTask.currentTrial
 

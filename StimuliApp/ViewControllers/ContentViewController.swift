@@ -187,6 +187,7 @@ extension ContentViewController: MPMediaPickerControllerDelegate {
 
 extension ContentViewController: UINavigationControllerDelegate, UIImagePickerControllerDelegate {
     func settingImage() {
+        // Skip the image source selection and directly open the photo library
         if checkPermissionForPhotoLibrary() {
             let picker = UIImagePickerController()
             picker.allowsEditing = false
@@ -195,8 +196,14 @@ extension ContentViewController: UINavigationControllerDelegate, UIImagePickerCo
             picker.navigationBar.barTintColor = Color.navigation.toUIColor
             picker.navigationBar.tintColor = Color.selection.toUIColor
             present(picker, animated: true)
+        } else {
+            finished = true
+            Flow.shared.navigateBack()
         }
+        
+
     }
+
 
     func settingVideo() {
         if checkPermissionForPhotoLibrary() {

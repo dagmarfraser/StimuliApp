@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1C05821F2D897F9A00F286E1 /* betaTestv002.json in Resources */ = {isa = PBXBuildFile; fileRef = 1C05821E2D897F9A00F286E1 /* betaTestv002.json */; };
+		1C1628032D75060E00AA48FF /* demoTestEllipse.json in Resources */ = {isa = PBXBuildFile; fileRef = 1C1628022D75060E00AA48FF /* demoTestEllipse.json */; };
 		741000122466EB2700DCF20F /* FrameControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 741000112466EB2700DCF20F /* FrameControl.swift */; };
 		741BDA52241E986100F6E3BC /* EditListOfValuesBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 741BDA51241E986100F6E3BC /* EditListOfValuesBlock.swift */; };
 		741BDA54241F9CAA00F6E3BC /* SelectListOfValuesBlockMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 741BDA53241F9CAA00F6E3BC /* SelectListOfValuesBlockMenu.swift */; };
@@ -164,6 +166,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		1C05821E2D897F9A00F286E1 /* betaTestv002.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = betaTestv002.json; sourceTree = "<group>"; };
+		1C1628022D75060E00AA48FF /* demoTestEllipse.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = demoTestEllipse.json; sourceTree = "<group>"; };
 		741000112466EB2700DCF20F /* FrameControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameControl.swift; sourceTree = "<group>"; };
 		741BDA51241E986100F6E3BC /* EditListOfValuesBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditListOfValuesBlock.swift; sourceTree = "<group>"; };
 		741BDA53241F9CAA00F6E3BC /* SelectListOfValuesBlockMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectListOfValuesBlockMenu.swift; sourceTree = "<group>"; };
@@ -221,7 +225,7 @@
 		968405AD2214938400D63FE4 /* Units&Measures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Units&Measures.swift"; sourceTree = "<group>"; };
 		96940E6C229A857D00CD1734 /* Display.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Display.swift; sourceTree = "<group>"; };
 		96940E6E229A915700CD1734 /* CalculateSectionZero.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculateSectionZero.swift; sourceTree = "<group>"; };
-		9696A68C21E3D4F700FE5C56 /* StimuliApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StimuliApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9696A68C21E3D4F700FE5C56 /* StimuliAppUoB.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StimuliAppUoB.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9696A68F21E3D4F700FE5C56 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		9696A69621E3D4F700FE5C56 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9696A69921E3D4F700FE5C56 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -340,6 +344,8 @@
 				743DB58224EEB9DD00889FB6 /* motionDiscriminationDemo.json */,
 				743DB58824EFDB1100889FB6 /* contrastDiscriminationDemo.json */,
 				743DB58A250121A000889FB6 /* soundDiscriminationDemo.json */,
+				1C1628022D75060E00AA48FF /* demoTestEllipse.json */,
+				1C05821E2D897F9A00F286E1 /* betaTestv002.json */,
 			);
 			path = "Demo Tests";
 			sourceTree = "<group>";
@@ -468,7 +474,7 @@
 		9696A68D21E3D4F700FE5C56 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				9696A68C21E3D4F700FE5C56 /* StimuliApp.app */,
+				9696A68C21E3D4F700FE5C56 /* StimuliAppUoB.app */,
 				7471DE5923BBAB2E00220DCC /* MacBundle.bundle */,
 			);
 			name = Products;
@@ -814,9 +820,9 @@
 			productReference = 7471DE5923BBAB2E00220DCC /* MacBundle.bundle */;
 			productType = "com.apple.product-type.bundle";
 		};
-		9696A68B21E3D4F700FE5C56 /* StimuliApp */ = {
+		9696A68B21E3D4F700FE5C56 /* StimuliAppUoB */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 9696A6A921E3D4F700FE5C56 /* Build configuration list for PBXNativeTarget "StimuliApp" */;
+			buildConfigurationList = 9696A6A921E3D4F700FE5C56 /* Build configuration list for PBXNativeTarget "StimuliAppUoB" */;
 			buildPhases = (
 				9696A68821E3D4F700FE5C56 /* Sources */,
 				9696A68921E3D4F700FE5C56 /* Frameworks */,
@@ -828,9 +834,9 @@
 			dependencies = (
 				7471DE6123BBAB8300220DCC /* PBXTargetDependency */,
 			);
-			name = StimuliApp;
+			name = StimuliAppUoB;
 			productName = Stimulios;
-			productReference = 9696A68C21E3D4F700FE5C56 /* StimuliApp.app */;
+			productReference = 9696A68C21E3D4F700FE5C56 /* StimuliAppUoB.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -842,7 +848,7 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 1010;
 				LastUpgradeCheck = 1620;
-				ORGANIZATIONNAME = "Rafa Marín";
+				ORGANIZATIONNAME = "DAGGR, Ltd";
 				TargetAttributes = {
 					7471DE5823BBAB2E00220DCC = {
 						CreatedOnToolsVersion = 11.3;
@@ -854,7 +860,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 9696A68721E3D4F700FE5C56 /* Build configuration list for PBXProject "StimuliApp" */;
+			buildConfigurationList = 9696A68721E3D4F700FE5C56 /* Build configuration list for PBXProject "StimuliAppUoB" */;
 			compatibilityVersion = "Xcode 9.3";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -867,7 +873,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				9696A68B21E3D4F700FE5C56 /* StimuliApp */,
+				9696A68B21E3D4F700FE5C56 /* StimuliAppUoB */,
 				7471DE5823BBAB2E00220DCC /* MacBundle */,
 			);
 		};
@@ -894,6 +900,7 @@
 				96E9F47B229EBE2E001A40BE /* SelectViewController.xib in Resources */,
 				CCC938AD22C50815005E47BD /* DisplayPreviewViewController.xib in Resources */,
 				9696A6B221E3D52800FE5C56 /* MainViewController.xib in Resources */,
+				1C1628032D75060E00AA48FF /* demoTestEllipse.json in Resources */,
 				9644E45421FAF82100387900 /* MenuViewController.xib in Resources */,
 				74AEA811243F1E4F00E326F8 /* .gitignore in Resources */,
 				964B7AC7228EA75500CCFD9C /* ContentViewController.xib in Resources */,
@@ -901,6 +908,7 @@
 				96A6D61721F6F3290030B8DD /* MenuTableViewCell.xib in Resources */,
 				96E9F477229E77C6001A40BE /* InfoExportViewController.xib in Resources */,
 				CCD311C22292A630004F44E5 /* DisplayViewController.xib in Resources */,
+				1C05821F2D897F9A00F286E1 /* betaTestv002.json in Resources */,
 				9696A69721E3D4F700FE5C56 /* Assets.xcassets in Resources */,
 				743DB58B250121A000889FB6 /* soundDiscriminationDemo.json in Resources */,
 			);
@@ -1254,10 +1262,10 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = "StimuliApp/Supporting Files/StimuliApp.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = P8GZ6AW5TF;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				GCC_OPTIMIZATION_LEVEL = 3;
 				INFOPLIST_FILE = "$(SRCROOT)/StimuliApp/Supporting Files/Info.plist";
@@ -1269,7 +1277,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
 				MARKETING_VERSION = 1.9;
 				MTL_ENABLE_MODULES = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.idibaps.Stimulios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.daggr.StimuliOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SCAN_ALL_SOURCE_FILES_FOR_INCLUDES = YES;
@@ -1290,10 +1298,10 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = "StimuliApp/Supporting Files/StimuliApp.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = P8GZ6AW5TF;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				GCC_OPTIMIZATION_LEVEL = 3;
 				INFOPLIST_FILE = "$(SRCROOT)/StimuliApp/Supporting Files/Info.plist";
@@ -1305,7 +1313,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
 				MARKETING_VERSION = 1.9;
 				MTL_ENABLE_MODULES = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.idibaps.Stimulios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.daggr.StimuliOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SCAN_ALL_SOURCE_FILES_FOR_INCLUDES = YES;
@@ -1331,7 +1339,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		9696A68721E3D4F700FE5C56 /* Build configuration list for PBXProject "StimuliApp" */ = {
+		9696A68721E3D4F700FE5C56 /* Build configuration list for PBXProject "StimuliAppUoB" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				9696A6A721E3D4F700FE5C56 /* Debug */,
@@ -1340,7 +1348,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		9696A6A921E3D4F700FE5C56 /* Build configuration list for PBXNativeTarget "StimuliApp" */ = {
+		9696A6A921E3D4F700FE5C56 /* Build configuration list for PBXNativeTarget "StimuliAppUoB" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				9696A6AA21E3D4F700FE5C56 /* Debug */,

@@ -1,5 +1,9 @@
 //  StimuliApp is licensed under the MIT License.
 //  Copyright © 2020 Rafael Marín. All rights reserved.
+//  Adapted by Dagmar Scott Fraser in 2025
+//  Added enhanced touch recovery to include force, and pen attitude
+//  Added real time trails to touch events ising trailRender in Functions.metal
+
 
 #include <metal_stdlib>
 #import "LokiHeader.metal"
@@ -90,6 +94,12 @@ struct Particle {
     float duration;
     float positionX;
     float positionY;
+};
+
+struct TrailPoint {
+    packed_float2 position;
+    float opacity;
+    bool isCurrentPosition;  // Flag to differentiate current nib position
 };
 
 //get random
@@ -478,6 +488,10 @@ float3 moreColors(Data data, float3 color0, float2 point)
     return color0;
 }
 
+float3 blendTrail(float3 background, float3 trail, float opacity) {
+    return mix(background, trail, opacity);
+}
+
 //final color
 float4 finalColor(Object object, Data data, float4 color0, float2 point)
 {
@@ -824,3 +838,108 @@ kernel void dots(texture2d<float, access::write> output [[texture(0)]],
     }
 }
 
+//TRAIL
+kernel void trailRender(texture2d<float, access::read_write> output [[texture(0)]],
+                       constant TrailPoint *trails [[buffer(0)]],
+                       constant uint &trailCount [[buffer(1)]],
+                       constant float2 &screenSize [[buffer(2)]],
+                       ushort2 id [[thread_position_in_grid]])
+{
+    // Early exit if no trail points
+    if (trailCount == 0) return;
+    
+    float2 maxSize = float2(output.get_width(), output.get_height());
+    float2 pixelPos = float2(id);
+    
+    // Precompute center once for all trail points
+    float2 center = float2(maxSize.x/2, maxSize.y/2);
+    
+    // Precomputed constants
+    const float TRAIL_WIDTH_SQ = 1600.0; // 40^2
+    const float CURRENT_POINT_WIDTH_SQ = 3600.0; // 60^2
+    
+    // Quick distance check - is this pixel worth processing at all?
+    bool pixelNeedsProcessing = false;
+    float closestDistSq = 10000000.0; // Large initial value
+    
+    // First determine if this pixel is close enough to any trail point to be affected
+    for(uint i = 0; i < trailCount && !pixelNeedsProcessing; i++) {
+        // Skip points with near-zero opacity
+        if (trails[i].opacity < 0.02) continue;
+        
+        // Transform trail point to screen space
+        float2 transformedPoint = float2(trails[i].position.x + center.x, -trails[i].position.y + center.y);
+        
+        // Skip drawing points that are too close to the center axes
+        bool nearCenterX = abs(transformedPoint.x - center.x) < 1.0;
+        bool nearCenterY = abs(transformedPoint.y - center.y) < 1.0;
+        if (nearCenterX || nearCenterY) continue;
+        
+        // Quick distance check
+        float2 delta = pixelPos - transformedPoint;
+        float distSquared = dot(delta, delta);
+        
+        // Update closest distance
+        closestDistSq = min(closestDistSq, distSquared);
+        
+        // Check if this pixel might be affected by any trail point
+        float maxInfluenceDist = trails[i].isCurrentPosition ? CURRENT_POINT_WIDTH_SQ : TRAIL_WIDTH_SQ;
+        if (distSquared < maxInfluenceDist) {
+            pixelNeedsProcessing = true;
+            // Break early - we know we need to process this pixel
+            break;
+        }
+    }
+    
+    // Skip further processing if pixel is far from all trail points
+    if (!pixelNeedsProcessing) return;
+    
+    // Now we know the pixel needs processing, read the current color
+    float4 currentColor = output.read(id);
+    float4 outputColor = currentColor;
+    
+    // Process all points that could affect this pixel
+    for(uint i = 0; i < trailCount; i++) {
+        // Skip points with near-zero opacity
+        if (trails[i].opacity < 0.02) continue;
+        
+        // Transform trail point to screen space
+        float2 transformedPoint = float2(trails[i].position.x + center.x, -trails[i].position.y + center.y);
+        
+        // Skip drawing points that are too close to the center axes
+        bool nearCenterX = abs(transformedPoint.x - center.x) < 1.0;
+        bool nearCenterY = abs(transformedPoint.y - center.y) < 1.0;
+        if (nearCenterX || nearCenterY) continue;
+        
+        // Calculate distance
+        float2 delta = pixelPos - transformedPoint;
+        float distSquared = dot(delta, delta);
+        
+        // Different visualization for current nib position vs trail points
+        if (trails[i].isCurrentPosition) {
+            if (distSquared < CURRENT_POINT_WIDTH_SQ) {
+                float dist = sqrt(distSquared); // Only calculate sqrt when needed
+                float alpha = pow(1.0 - (dist / 60.0), 1.5) * trails[i].opacity;
+                
+                // Red marker for the current nib position
+                float3 currentPosColor = float3(1.0, 0.0, 0.0);
+                outputColor = mix(outputColor, float4(currentPosColor, 1.0), alpha * 0.95);
+            }
+        } else {
+            if (distSquared < TRAIL_WIDTH_SQ) {
+                float dist = sqrt(distSquared);
+                float alpha = pow(1.0 - (dist / 40.0), 1.5) * trails[i].opacity;
+                
+                // Brighter points for more recent trail points
+                float brightness = 0.5 + (0.5 * float(i) / float(max(1u, trailCount-1)));
+                float3 pointColor = float3(brightness, brightness, brightness);
+                outputColor = mix(outputColor, float4(pointColor, 1.0), alpha * 0.95);
+            }
+        }
+    }
+    
+    // Only write if we changed the color
+    if (any(outputColor != currentColor)) {
+        output.write(outputColor, id);
+    }
+}

@@ -1,5 +1,6 @@
 //  StimuliApp is licensed under the MIT License.
 //  Copyright © 2020 Rafael Marín. All rights reserved.
+//  Adapted by Dagmar Scott Fraser in 2025
 
 import Foundation
 
@@ -62,25 +63,30 @@ class InfoExport: Screen {
             info = Task.shared.sectionTask.info
 
         case .infoResult:
-            self.title = Flow.shared.result.name.string
-            self.info = Flow.shared.result.data
-            buttonImage = "email"
+                self.title = Flow.shared.result.name.string
+                self.info = Flow.shared.result.data
+                buttonImage = "email"
 
-            emailTitle = Flow.shared.result.name.string + " " + Flow.shared.result.dateString
-            txt = "User: \(Flow.shared.settings.userProperty.string)"
-            txt += "<br />Result from test: \(Flow.shared.result.name.string)"
-            txt += "<br />Date: \(Flow.shared.result.dateString)<br />"
+                emailTitle = Flow.shared.result.name.string + " " + Flow.shared.result.dateString
+                txt = "User: \(Flow.shared.settings.userProperty.string)"
+                txt += "<br />Result from test: \(Flow.shared.result.name.string)"
+                txt += "<br />Date: \(Flow.shared.result.dateString)<br />"
 
-            if let resultData = info.data(using: .utf8) {
-                emailData = [(resultData, emailTitle + ".txt")]
-            }
-
-            for (index, csv) in Flow.shared.result.csvs.enumerated() where csv != "" {
-                let newName = Flow.shared.result.csvNames[index]
-                if let sessionData = csv.data(using: .utf8) {
-                    emailData.append((sessionData, emailTitle + " " + newName + ".csv"))
+                if let resultData = info.data(using: .utf8) {
+                    emailData = [(resultData, emailTitle + ".txt")]
                 }
+
+                for (index, csv) in Flow.shared.result.csvs.enumerated() where csv != "" {
+                    let newName = Flow.shared.result.csvNames[index]
+                    if let sessionData = csv.data(using: .utf8) {
+                        emailData.append((sessionData, emailTitle + " " + newName + ".csv"))
+                    }
+                }
+
             }
-        }
     }
 }
+
+
+
+

@@ -1,5 +1,8 @@
 //  StimuliApp is licensed under the MIT License.
 //  Copyright © 2020 Rafael Marín. All rights reserved.
+//  Adapted by Dagmar Scott Fraser in 2025
+//  Added enhanced touch recovery to include force, and pen attitude
+//  Added real time trails to touch events ising trailRender in Functions.metal
 
 import MetalKit
 
@@ -26,6 +29,8 @@ struct TouchInView {
 
     var realPolar: (radius: Float, angle: Float)
     var polar: (radius: Float, angle: Float)
+    // Enhanced touch data
+    var enhancedData: EnhancedTouchData
 
     init(touch: UITouch,
          time: Double,
@@ -47,9 +52,8 @@ struct TouchInView {
 
         self.location = touch.location(in: view)
         self.screenSize = view.bounds.size
-
         self.screenRetina = UIScreen.main.scale
-
+        
         self.realX = Float((location.x - screenSize.width / 2) * screenRetina)
         self.realY = Float((-location.y + screenSize.height / 2) * screenRetina)
 
@@ -57,12 +61,21 @@ struct TouchInView {
         self.y = (realY - originY) / unit1.factor
 
         self.realPolar = AppUtility.cartesianToPolar(xPos: realX - originX, yPos: realY - originY)
-        self.polar = (radius: realPolar.0 / unit.factor, realPolar.1 / unit1.factor)
+        self.polar = (radius: realPolar.0 / unit.factor, angle: realPolar.1 / unit1.factor)
+        self.enhancedData = EnhancedTouchData(
+        position: location,
+        timestamp: touch.timestamp,  // Original timestamp from the system (absolute time)
+        force: touch.force,
+        altitudeAngle: touch.altitudeAngle,
+        azimuthAngle: touch.azimuthAngle(in: view),
+        azimuthVector: touch.azimuthUnitVector(in: view),
+        touchType: touch.type
+        )
     }
 }
 
 extension DisplayRender {
-
+    
     func touchesBegan(_ view: UIView, touches: Set<UITouch>, with event: UIEvent?) {
         guard let uitouch = touches.first else { return }
         guard let coalescedTouches = event?.coalescedTouches(for: uitouch) else { return }
@@ -78,7 +91,7 @@ extension DisplayRender {
         guard !Task.shared.sceneTask.badTiming || Task.shared.sceneTask.responseOutWindow else { return }
 
         touching = true
-
+        
         let touchInView = TouchInView(touch: touch,
                                       time: time,
                                       view: view,
@@ -88,6 +101,8 @@ extension DisplayRender {
                                       unit: Task.shared.sceneTask.responseFirstUnit,
                                       unit1: Task.shared.sceneTask.responseSecondUnit)
 
+        Task.shared.userResponse.enhancedTouchData.append(touchInView.enhancedData)
+        
         switch Task.shared.sceneTask.responseType {
         case .leftRight:
             leftRightTouch(touchInView: touchInView)
@@ -125,23 +140,123 @@ extension DisplayRender {
     }
 
     func touchesMoved(_ view: UIView, touches: Set<UITouch>, with event: UIEvent?) {
-
         touching = true
         switch Task.shared.sceneTask.responseType {
         case .path:
-            pathTouches(touches: touches, event:event, view: view)
+            // Optimize the touch event handling through batching and sampling
+            let responseOriginX = Task.shared.sceneTask.responseOrigin.x
+            let responseOriginY = Task.shared.sceneTask.responseOrigin.y
+            let responseCoordinates = Task.shared.sceneTask.responseCoordinates
+            let responseFirstUnit = Task.shared.sceneTask.responseFirstUnit
+            let responseSecondUnit = Task.shared.sceneTask.responseSecondUnit
+            let responseStart = Task.shared.sceneTask.responseStart
+            let responseEnd = Task.shared.sceneTask.responseEnd
+            let responseOutWindow = Task.shared.sceneTask.responseOutWindow
+            
+            // Collection for screen coordinates (for visualization)
+            var touchPoints: [SIMD2<Float>] = []
+            // Flag to track if we need to record data
+            var shouldRecordUserData = false
+            
+            for uitouch in touches {
+                if let coalescedTouches = event?.coalescedTouches(for: uitouch) {
+                    let predictedTouches = event?.predictedTouches(for: uitouch) ?? []
+                    let touchCount = coalescedTouches.count
+                    
+                    // Process all coalesced touches for high-frequency capture (240Hz Apple Pencil)
+                    for i in 0..<touchCount {
+                        let touch = coalescedTouches[i]
+                        let time = touch.timestamp - Flow.shared.frameControl.initSceneTime
+                        
+                        guard time > 0 else { continue }
+                        
+                        let badTiming = time < responseStart || time > responseEnd
+                        guard !badTiming || responseOutWindow else { continue }
+                        
+                        // Cache calculations to avoid redundant work
+                        let location = touch.location(in: view)
+                        let screenSize = view.bounds.size
+                        let screenRetina = UIScreen.main.scale
+                        
+                        let realX = Float((location.x - screenSize.width / 2) * screenRetina)
+                        let realY = Float((-location.y + screenSize.height / 2) * screenRetina)
+                        
+                        touchPoints.append(SIMD2<Float>(realX, realY))
+                        
+                        // Calculate values for data storage (always store all points for enhanced data)
+                        let x = (realX - responseOriginX) / responseFirstUnit.factor
+                        let y = (realY - responseOriginY) / responseSecondUnit.factor
+                        let realPolar = AppUtility.cartesianToPolar(xPos: realX - responseOriginX, yPos: realY - responseOriginY)
+                        let polar = (radius: realPolar.0 / responseFirstUnit.factor, angle: realPolar.1 / responseSecondUnit.factor)
+                        
+                        // Create enhanced data for EVERY touch point at full 240Hz
+                        let enhancedData = EnhancedTouchData(
+                            position: location,
+                            timestamp: touch.timestamp,
+                            force: touch.force,
+                            altitudeAngle: touch.altitudeAngle,
+                            azimuthAngle: touch.azimuthAngle(in: view),
+                            azimuthVector: touch.azimuthUnitVector(in: view),
+                            touchType: touch.type
+                        )
+                        Task.shared.userResponse.enhancedTouchData.append(enhancedData)
+                        
+                        // Only record a subset of points for the standard data (for performance reasons)
+                        // This doesn't affect the enhanced data which has all points
+                        let strideForRegularData = max(1, touchCount / 6)  // Downsample regular data
+                        if i % strideForRegularData == 0 {
+                            Task.shared.userResponse.xTouches.append(x)
+                            Task.shared.userResponse.yTouches.append(y)
+                            Task.shared.userResponse.radiusTouches.append(polar.radius)
+                            Task.shared.userResponse.angleTouches.append(polar.angle)
+                            Task.shared.userResponse.clocks.append(time)
+                        }
+                    }
+                    
+                    // Always include the most recent touch point for visualization
+                    let lastTouch = coalescedTouches[touchCount - 1]
+                    let location = lastTouch.location(in: view)
+                    let screenSize = view.bounds.size
+                    let screenRetina = UIScreen.main.scale
+                    
+                    let realX = Float((location.x - screenSize.width / 2) * screenRetina)
+                    let realY = Float((-location.y + screenSize.height / 2) * screenRetina)
+                    
+                    touchPoints.append(SIMD2<Float>(realX, realY))
+                    
+                    // Add just one predicted point for smooth trails during fast movement
+                    if predictedTouches.count > 0 && touchCount > 2 {
+                        let touch = predictedTouches[0]
+                        let location = touch.location(in: view)
+                        let screenSize = view.bounds.size
+                        let screenRetina = UIScreen.main.scale
+                        
+                        let realX = Float((location.x - screenSize.width / 2) * screenRetina)
+                        let realY = Float((-location.y + screenSize.height / 2) * screenRetina)
+                        
+                        touchPoints.append(SIMD2<Float>(realX, realY))
+                    }
+                }
+            }
+            
+            // Process trail points in a batch - create a temporary array for the batch
+            if !touchPoints.isEmpty {
+                // Use a separate batch processing method for better performance
+                processTrailPointBatch(touchPoints)
+            }
         case .moveObject:
-            moveObjectTouches(touches: touches, event:event, view: view)
-        default:
-            return
+            moveObjectTouches(touches: touches, event: event, view: view)
+        case .leftRight, .topBottom, .touch, .twoFingersTouch, .touchObject,
+             .touchMultipleObjects, .keyboard, .keys, .none, .lift:
+            // No special handling needed for these response types during move
+            break
         }
     }
 
     func touchesEnded(_ view: UIView, touches: Set<UITouch>, with event: UIEvent?) {
-
         switch Task.shared.sceneTask.responseType {
         case .lift:
-
+            // Existing lift case logic
             guard let uitouch = touches.first else { return }
             guard let coalescedTouches = event?.coalescedTouches(for: uitouch) else { return }
             guard let touch = coalescedTouches.first else { return }
@@ -169,6 +284,7 @@ extension DisplayRender {
             responded = true
 
         case .moveObject:
+            // Existing moveObject case logic
             guard touching else { return }
             guard let uitouch = touches.first else { return }
             guard let coalescedTouches = event?.coalescedTouches(for: uitouch) else { return }
@@ -195,6 +311,7 @@ extension DisplayRender {
                 displayRenderDelegate?.stopAudio()
                 responded = true
             }
+            
         case .path:
             guard touching else { return }
             guard let uitouch = touches.first else { return }
@@ -212,15 +329,46 @@ extension DisplayRender {
 
             touching = false
             Task.shared.responseMovingObject = nil
-
+            
+            // Record lift time
             Task.shared.userResponse.liftClock = touch.timestamp - Flow.shared.frameControl.initSceneTime
-            displayRenderDelegate?.stopAudio()
-            Task.shared.userResponse.string = "path"
-            responded = true
-        default:
+            
+            // Clear the trails when stylus is lifted
+            // clearTrails()
+            // or
+            // Fade out the trails when stylus is lifted
+            fadeTrails()
+            
+            
+            // Don't end the trial yet - this allows multiple touch-lift cycles
+            
+        case .leftRight, .topBottom, .touch, .twoFingersTouch, .touchObject,
+             .touchMultipleObjects, .keyboard, .keys, .none:
+            // No special handling for these during touchesEnded
             return
         }
     }
+    
+    func fadeTrails() {
+        // Very aggressive fade to quickly remove trails when lifting stylus
+        for i in 0..<trails.count {
+            trails[i].opacity *= 0.15 // Extremely aggressive fade - points disappear almost immediately
+        }
+        
+        // Only keep the most recent few points with reasonable opacity for a clean finish
+        trails = trails.filter { $0.opacity > 0.03 }
+        
+        // Keep at most 20 most recent points after lifting (up from 10)
+        if trails.count > 20 {
+            trails = Array(trails.suffix(20))
+        }
+        
+        // Force an immediate buffer update to reflect the faded trails
+        // Rather than waiting for the next frame
+        updateTrailBuffer()
+        lastTrailBufferUpdate = CACurrentMediaTime() // Reset timer for future updates
+    }
+    
 
     func leftRightTouch(touchInView: TouchInView) {
         if touchInView.location.x < touchInView.screenSize.width / 3 {
@@ -308,6 +456,11 @@ extension DisplayRender {
         Task.shared.userResponse.radiusTouches.append(polar.radius)
         Task.shared.userResponse.angleTouches.append(polar.angle)
         Task.shared.userResponse.clocks.append(touchInView.time)
+        Task.shared.userResponse.enhancedTouchData.append(touchInView.enhancedData)
+        
+        // Use the batch processing method instead of individual point processing
+        // This is more efficient for initial touch events
+        processTrailPointBatch([SIMD2<Float>(touchInView.realX, touchInView.realY)])
     }
 
     func isTouched(object: Int, trial: Int, touchInView: TouchInView) -> Bool {
@@ -432,9 +585,12 @@ extension DisplayRender {
 
     }
 
+    // Keep this function for backward compatibility
+    // It now ensures all coalesced touches are recorded at full fidelity
     func pathTouches(touches: Set<UITouch>, event: UIEvent?, view: UIView) {
         for uitouch in touches {
             guard let coalescedTouches = event?.coalescedTouches(for: uitouch) else { return }
+            // Process ALL coalesced touches for high-frequency capture at 240Hz
             for touch in coalescedTouches {
                 let time = touch.timestamp - Flow.shared.frameControl.initSceneTime
 
@@ -460,6 +616,7 @@ extension DisplayRender {
                 Task.shared.userResponse.radiusTouches.append(polar.radius)
                 Task.shared.userResponse.angleTouches.append(polar.angle)
                 Task.shared.userResponse.clocks.append(time)
+                Task.shared.userResponse.enhancedTouchData.append(touchInView.enhancedData)
             }
         }
     }
@@ -503,6 +660,8 @@ extension DisplayRender {
                                     Task.shared.userResponse.angleTouches.append(polar.angle)
                                     Task.shared.userResponse.clocks.append(time)
 
+                                    Task.shared.userResponse.enhancedTouchData.append(touchInView.enhancedData)
+                                    
                                     Task.shared.sceneTask.xCenter0[trial][object] = touchInView.realX
                                     Task.shared.sceneTask.yCenter0[trial][object] = touchInView.realY
 

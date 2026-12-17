@@ -1,5 +1,8 @@
 //  StimuliApp is licensed under the MIT License.
 //  Copyright © 2020 Rafael Marín. All rights reserved.
+//  Adapted by Dagmar Scott Fraser in 2025
+//  Added enhanced touch recovery to include force, and pen attitude
+//  Added real time trails to touch events ising trailRender in Functions.metal
 
 import UIKit
 
@@ -69,7 +72,27 @@ struct UserResponse {
 
     var delay: Double = 0
 
-    init() {}
+    // Add this new property
+    var enhancedTouchData: [EnhancedTouchData] = []
+
+    init() {
+        enhancedTouchData = []
+    }
+}
+
+struct EnhancedTouchData {
+    var position: CGPoint
+    var timestamp: TimeInterval
+    var force: CGFloat
+    var altitudeAngle: CGFloat
+    var azimuthAngle: CGFloat
+    var azimuthVector: CGVector
+    var touchType: UITouch.TouchType
+    
+    // Calculate time in seconds relative to the scene start
+    func getTimeInSeconds(relativeTo sceneStartTime: Double) -> Double {
+        return timestamp - sceneStartTime
+    }
 }
 
 enum Preview {
@@ -799,6 +822,11 @@ class Task {
             if sectionResult.csv1 != "" {
                 result.csvs.append(sectionResult.csv1)
                 result.csvNames.append(sectionResult.csv1Name)
+            }
+            if sectionResult.csv2 != "" {
+                print("Appending CSV2: \(sectionResult.csv2Name)")
+                result.csvs.append(sectionResult.csv2)
+                result.csvNames.append(sectionResult.csv2Name)
             }
         }
 

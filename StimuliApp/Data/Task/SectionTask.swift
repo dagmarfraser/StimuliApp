@@ -1,5 +1,8 @@
 //  StimuliApp is licensed under the MIT License.
 //  Copyright © 2020 Rafael Marín. All rights reserved.
+//  Adapted by Dagmar Scott Fraser in 2025
+//  Added enhanced touch recovery to include force, and pen attitude
+//  Added real time trails to touch events ising trailRender in Functions.metal
 
 import Foundation
 
@@ -17,6 +20,8 @@ struct SectionResult {
     var csv0Name: String
     var csv1: String
     var csv1Name: String
+    var csv2: String        // New enhanced data CSV
+    var csv2Name: String    // New enhanced data filename
 }
 
 class SectionTask {
@@ -598,10 +603,74 @@ class SectionTask {
             result += "\n\n" + csv1
         }
 
-        return SectionResult(result: result,
-                             csv0: csv0,
-                             csv0Name: name,
-                             csv1: csv1,
-                             csv1Name: name + "-trajectories")
+        // Generate enhanced touch data
+        var csv2 = ""
+        let enhancedHeaders = [
+            "trial",
+            "scene_name",
+            "response_index",
+            "touch_index",
+            "time_seconds",
+            "x",
+            "y",
+            "force",
+            "altitude_angle",
+            "azimuth_angle",
+            "azimuth_x",
+            "azimuth_y",
+            "touch_type"
+        ].joined(separator: ",")
+
+        // In SectionTask.swift, in calculateResultInfo():
+        var enhancedData: [String] = []
+
+        for (trialIndex, sceneTask) in sceneTasks.enumerated() {
+            for (responseIndex, response) in sceneTask.userResponses.enumerated() {
+                let touchData = response.enhancedTouchData
+                if !touchData.isEmpty {
+                    for (touchIndex, touch) in touchData.enumerated() {
+                        // Calculate time in seconds relative to the scene start time
+                        let timeInSeconds = touch.getTimeInSeconds(relativeTo: sceneTask.realStartTime[responseIndex])
+                        
+                        let row = [
+                            String(trialIndex + 1),
+                            sceneTask.name,
+                            String(responseIndex + 1),
+                            String(touchIndex + 1),
+                            String(format: "%.3f", timeInSeconds),
+                            String(format: "%.1f", touch.position.x),
+                            String(format: "%.1f", touch.position.y),
+                            String(format: "%.3f", touch.force),
+                            String(format: "%.3f", touch.altitudeAngle),
+                            String(format: "%.3f", touch.azimuthAngle),
+                            String(format: "%.3f", touch.azimuthVector.dx),
+                            String(format: "%.3f", touch.azimuthVector.dy),
+                            String(Int(touch.touchType.rawValue))
+                        ].joined(separator: ",")
+                        enhancedData.append(row)
+                    }
+                }
+            }
+        }
+
+        if !enhancedData.isEmpty {
+            csv2 = enhancedHeaders + "\n" + enhancedData.joined(separator: "\n")
+        }
+        
+        // Inside calculateResultInfo()
+        print("CSV2 Content Length: \(csv2.count)")
+        print("First few lines of CSV2: \(csv2.prefix(500))")
+
+        // Update the return statement
+        return SectionResult(
+            result: result,
+            csv0: csv0,
+            csv0Name: name,
+            csv1: csv1,
+            csv1Name: name + "-trajectories",
+            csv2: csv2,
+            csv2Name: name + "-enhanced"
+        )
+        
     }
 }
