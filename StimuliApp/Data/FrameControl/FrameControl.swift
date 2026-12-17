@@ -5,32 +5,12 @@ import Foundation
 import AVFoundation
 import Metal
 
-// Define a protocol extension to handle presentedTime safely
-extension MTLDrawable {
-    var safePresentedTime: CFTimeInterval {
-        if let caMetalDrawable = self as? CAMetalDrawable {
-            return CACurrentMediaTime()
-        }
-        return 0
-    }
-}
-// DEBUG MODE
-// make debug = true in FrameControl class to get a print of the timings of all frames
 
 struct Frame {
     let scene: String
     let trial: Int
     let frameScene: Int
-    let frameTotal: Int
-    let initTime: Double
-    let endTime: Double
     let duration: Double
-    let texturesAndDotsTime: Double
-    let encodeTime: Double
-    let commitTime: Double
-    let responded: Bool
-    let measure: Bool
-    let long: Bool
 
     var info: String {
         return """
@@ -47,94 +27,39 @@ class FrameControl {
     var frameRate: Int
     var delta: Double
     var longDuration: Double
-    var type: Int
-    var time: Double
-    var initScene: Bool
-    var initScene2: Bool
-    var initSceneTime: Double
-    var frames: [Frame]
     var longFrames: [Frame]
-    var measure: Bool
-    var allFrames: Int
-
-    var previousDrawables: [MTLDrawable]
-    var initSceneDrawable: MTLDrawable?
-
-    var drawTime: Double
-
-    var lastDrawableTime: Double
     var numberOfFrames: Int
-    var diff: Double
-    var delay: Double
-
-    var texturesAndDotsTime: Double // for DEBUG MODE only
-    var encodeTime: Double // for DEBUG MODE only
-    var commitTime: Double // for DEBUG MODE only
-
-    var constantDelay: Double
-
     var numberOfErrors: Int
 
-    let debug: Bool
-
-    init(frameRate: Int, maximumFrameRate: Double, delayAudio: Double) {
+    var drawTime: Double
+    var texturesAndDotsTime: Double
+    var previousPresentedTime: Double
+    
+    var delay: Double
+    
+    init(frameRate: Int, delayAudio: Double) {
         self.frameRate = frameRate
         self.delta = 1 / Double(frameRate)
         self.longDuration = 1.25 * delta
-        self.time = 0
-        self.initScene = false
-        self.initScene2 = false
-        self.initSceneTime = 0
-        self.frames = []
         self.longFrames = []
-        self.measure = true
-        self.allFrames = 0
-
-        self.previousDrawables = []
-
-        self.drawTime = 0
-
-        self.lastDrawableTime = 0
         self.numberOfFrames = 0
-        self.diff = 0
-        self.delay = 0
-
-        self.texturesAndDotsTime = 0
-        self.encodeTime = 0
-        self.commitTime = 0
-
         self.numberOfErrors = 0
 
-        self.debug = false
+        self.drawTime = 0
+        self.texturesAndDotsTime = 0
+        self.previousPresentedTime = 0
+        
+        self.delay = 0
 
-        if maximumFrameRate == 120 {
-            if frameRate == 60 {
-                self.type = 1 // iPad Pro at 60
-                self.constantDelay = Constants.delayAudio60 + delayAudio
-            } else {
-                self.type = 2 // iPad Pro at 120
-                self.constantDelay = Constants.delayAudio120 + delayAudio
-            }
+        if frameRate == 60 {
+            self.delay = Constants.delayAudio60 + delayAudio
         } else {
-            self.type = 0 // iPad or iPhone or mac
-            self.constantDelay = Constants.delayAudio60 + delayAudio
+            self.delay = Constants.delayAudio120 + delayAudio
         }
     }
 
-    var initSceneTimeReal: Double {
-         #if targetEnvironment(macCatalyst)
-         if #available(macCatalyst 13.4, *) {
-             return initSceneDrawable?.safePresentedTime ?? 0
-         } else {
-             return initSceneTime + Constants.delayResponse
-         }
-         #else
-         return initSceneDrawable?.safePresentedTime ?? 0
-         #endif
-     }
-
     var totalFrames: Int {
-        return max(allFrames, 1)
+        return max(numberOfFrames, 1)
     }
 
     var percentageLongFrames: String {
@@ -172,88 +97,13 @@ class FrameControl {
         """
     }
 
-    func updateDrawTime(displayRender: DisplayRender?) {
-
-        guard let displayRender = displayRender else { return }
-
+    func updateDrawTime() {
         drawTime = CACurrentMediaTime()
-
-        numberOfFrames = 0
-        diff = 0
-
-#if targetEnvironment(macCatalyst)
-   if #available(macCatalyst 13.4, *) {
-       if previousDrawables.count == 5 {
-           lastDrawableTime = previousDrawables[2].safePresentedTime
-           if lastDrawableTime > 1 {
-               diff = drawTime - lastDrawableTime
-           }
-       }
-   }
-   #else
-   if previousDrawables.count == 5 {
-       lastDrawableTime = previousDrawables[2].safePresentedTime
-       if lastDrawableTime > 1 {
-           diff = drawTime - lastDrawableTime
-       }
-   }
-   #endif
-
-        delay = constantDelay - diff
-
-        let responded = displayRender.responded
-
-        if initScene {
-            Task.shared.previousSceneTask.saveSceneTime(time: drawTime)
-            initSceneTime = drawTime
-            initScene = false
-            initScene2 = true
-        }
-
-        let duration = drawTime - time
-        var long = false
-
-        if duration > 1.25 * delta && measure && !responded
-            && Task.shared.sceneTask.frameControl {
-            long = true
-        }
-
-        if Task.shared.sceneTask.name != "sceneZero0o" {
-
-            allFrames += 1
-
-            if (debug || long) && !displayRender.inactive {
-
-                let frame = Frame(scene: Task.shared.sceneTask.name,
-                                  trial: Task.shared.sectionTask.currentTrial + 1,
-                                  frameScene: displayRender.timeInFrames,
-                                  frameTotal: allFrames,
-                                  initTime: time,
-                                  endTime: drawTime,
-                                  duration: duration,
-                                  texturesAndDotsTime: texturesAndDotsTime,
-                                  encodeTime: encodeTime,
-                                  commitTime: commitTime,
-                                  responded: responded,
-                                  measure: measure,
-                                  long: long)
-
-                if debug {
-                    frames.append(frame)
-                }
-
-                if long && allFrames > 0 {
-                    longFrames.append(frame)
-                }
-            }
-
-        }
-        time = drawTime
     }
 
     func updateTextureTime(displayRender: DisplayRender?) {
         texturesAndDotsTime = CACurrentMediaTime()
-        if allFrames < 100 {
+        if numberOfFrames < 100 {
             if texturesAndDotsTime - drawTime > delta - 0.002 {  // it is not in sync
                 numberOfErrors += 1
             }
@@ -264,41 +114,47 @@ class FrameControl {
         }
     }
 
-    func updateEncodeTime() {
-        if debug {
-            encodeTime = CACurrentMediaTime()
-        }
-    }
-
-    func updateCommitTime(drawable: MTLDrawable) {
-        if debug {
-            commitTime = CACurrentMediaTime()
-        }
-
-        previousDrawables.append(drawable)
-
-        if initScene2 {
-            initSceneDrawable = drawable
-            initScene2 = false
-        }
-
-        if previousDrawables.count > 5 {
-            previousDrawables.removeFirst()
-        }
-    }
-
-    func printFrameControl() {
-        if debug {
-            var text = "scene,trial,frameScene,frameTotal,initTime,endTime,duration,texturesAndDotsTime,encodeTime,"
-            text += "commitTime,responded,measure,long"
-            print(text)
-
-            for f in frames where f.measure && f.frameTotal > 0 {
-                print(String(f.scene) + "," + String(f.trial) + "," + String(f.frameScene) + "," +
-                    String(f.frameTotal) + "," + String(f.initTime) + "," + String(f.endTime) + "," +
-                    String(f.duration) + "," + String(f.texturesAndDotsTime) + "," + String(f.encodeTime) + "," +
-                    String(f.commitTime) + "," + String(f.responded) + "," + String(f.measure) + "," + String(f.long))
+    
+    func updatePresentedTime(register: Bool,
+                             scene: SceneTask,
+                             previousScene: SceneTask,
+                             initScene: Bool,
+                             presentedTime: Double,
+                             previousFrameSceneName: String,
+                             previousFrameTrial: Int,
+                             previousFrameTimeInFrames: Int) {
+        
+        if initScene {
+            scene.realStartTime.append(presentedTime)
+            previousScene.realEndTime.append(presentedTime)
+            
+            if Task.shared.scaleTime == 0 && scene.name != "sceneZero0o" {
+                
+                let interval = NSDate.init().timeIntervalSince1970
+                let now = CACurrentMediaTime()
+                Task.shared.scaleTime = interval - now
             }
         }
+
+        let duration = presentedTime - previousPresentedTime
+
+        if Task.shared.sceneTask.name != "sceneZero0o" && register {
+
+            numberOfFrames += 1
+                        
+            if duration > 1.25 * delta {
+
+                let frame = Frame(scene: previousFrameSceneName,
+                                  trial: previousFrameTrial,
+                                  frameScene: previousFrameTimeInFrames,
+                                  duration: duration)
+
+                longFrames.append(frame)
+            }
+
+        }
+        previousPresentedTime = presentedTime
     }
+    
 }
+

@@ -95,12 +95,41 @@ struct EnhancedTouchData {
     }
 }
 
+struct TrackerResponse {
+    var xGazes: [Float] = []
+    var yGazes: [Float] = []
+    var radiusGazes: [Float] = []
+    var angleGazes: [Float] = []
+    var clocks: [Double] = []
+    var errors: [Int] = []
+
+    init() {}
+}
+
+struct DistanceResponse {
+    var zDistances: [Float] = []
+    var clocks: [Double] = []
+    var errorMaxs: [Int] = []
+    var errorMins: [Int] = []
+    var errorNans: [Int] = []
+
+    init() {}
+}
+
 enum Preview {
     case no
     case previewTest
     case previewScene
     case previewStimulus
     case variablesSection
+}
+
+enum ErrorTracker {
+    case no
+    case eyeTracker
+    case distanceMin
+    case distanceMax
+    case distanceNan
 }
 
 struct PolarPosition: Hashable {
@@ -123,6 +152,7 @@ class Task {
     var sectionTask = SectionTask()
     var sceneTask = SceneTask()
     var previousSceneTask = SceneTask()
+    var previousSceneTrial = 0
     var dataTask = DataTask()
     var sectionZeroTask = SectionTask()
 
@@ -152,10 +182,122 @@ class Task {
 
     var responseKeyboard: String = ""
 
+    var scaleTime: Double = 0
+    var warningTrackerPause: ErrorTracker = .no
+    var warningTracker: Bool = false
+    var testUsesTrackerSeeSo: Bool = false
+    var testUsesTrackerARKit: Bool = false
+    var testUsesLongAudios: Bool = false
+    var testUsesNeonSync: Bool = false
+    var testUsesReferenceMakers: Bool = false
+    var testReferenceMarkersSize: Int = 0
+    var testReferenceMarkersHorizontal: Int = 0
+    var testReferenceMarkersVertical: Int = 0
+    var neonIP: String = ""
+    var neon: NeonTimeEchoClient?
+    
+    var trackerCoordinates: FixedPositionEyeTracker = .cartesian
+    var trackerFirstUnit: Unit = .none
+    var trackerSecondUnit: Unit = .none
+    var distanceUnit: Unit = .none
+    var startingDistanceInCm: Float = 0
+    
     // create methods
     func createTask(test: Test, preview: Preview) -> String {
+        self.scaleTime = 0
         self.preview = preview
         self.name = test.name.string
+        self.startingDistanceInCm = test.distance.properties[0].float
+
+        if let tracker = test.eyeTracker {
+            
+            let value = tracker.string
+            
+            if value == "using SeeSo" && Flow.shared.isAvailableSeeSo {
+                self.testUsesTrackerSeeSo = true
+            } else if value == "using ARKit" && Flow.shared.isAvailableARKit {
+                self.testUsesTrackerARKit = true
+            }
+            if tracker.properties.count > 0 {
+                self.trackerCoordinates = FixedPositionEyeTracker(rawValue: tracker.properties[0].string) ?? .cartesian
+                if tracker.properties[0].properties.count > 1 {
+                    self.trackerFirstUnit = UnitType.size.possibleUnits[tracker.properties[0].properties[0].selectedValue]
+                    
+                    if self.trackerCoordinates == .cartesian {
+                        self.trackerSecondUnit = UnitType.size.possibleUnits[tracker.properties[0].properties[1].selectedValue]
+                    } else {
+                        self.trackerSecondUnit = UnitType.angle.possibleUnits[tracker.properties[0].properties[1].selectedValue]
+                    }
+                }
+            }
+        }
+
+        if test.distance.properties.count > 0 {
+            self.distanceUnit = test.distance.properties[0].unit
+        }
+
+        if self.testUsesTrackerSeeSo || self.testUsesTrackerARKit {
+            
+            let authorized = Flow.shared.requestCameraAccess()
+            
+            guard authorized else {
+                return """
+                ERROR: The test uses the camera to measure the user’s distance from the screen, but permission \
+                to access the camera is not granted.
+                Disable measureViewingDistance in the Test properties, or allow StimuliApp to use the camera \
+                in your device’s Settings → Privacy.
+                """
+            }
+        }
+        
+        if let longAudios = test.longAudios {
+            if longAudios.string == "on" {
+                self.testUsesLongAudios = true
+            }
+        }
+        
+        if let neon = test.neon {
+            if neon.string == "on" {
+                self.testUsesNeonSync = true
+                if neon.properties.count > 0 {
+                    self.neonIP = neon.properties[0].string
+                }
+            }
+        }
+        
+        if let markers = test.markers {
+            if markers.string == "on" {
+                self.testUsesReferenceMakers = true
+                if markers.properties.count == 3 {
+                    self.testReferenceMarkersSize = Int(markers.properties[0].float)
+                    self.testReferenceMarkersHorizontal = Int(markers.properties[1].float)
+                    self.testReferenceMarkersVertical = Int(markers.properties[2].float)
+                }
+            }
+        }
+        
+        if self.testUsesNeonSync {            
+            if Task.shared.testUsesNeonSync {
+                
+                let ok = waitNeonPingBlocking(timeout: 5)
+                guard ok else {
+                    return """
+                    ERROR: Unable to connect to the Neon eye tracker. \
+                    Please check that StimuliApp has permission to access the local network in \
+                    Settings → Privacy → Local Network. \
+                    Verify that the IP address is correct and that both your device and the Neon eye tracker \
+                    are connected to the same local network. \
+                    If synchronization with Neon is not required, you can disable the \
+                    neonEyeTrackerSync option in the Test properties.
+                    """
+                }
+                
+                _Concurrency.Task {
+                    Task.shared.neon?.start(hostIP: Task.shared.neonIP, intervalSeconds: 5)
+                }
+            }
+        }
+        
         Flow.shared.test = test
         if preview != .no {
             createRandomSeeds(from: test)
@@ -178,6 +320,31 @@ class Task {
         }
         return ""
     }
+    
+    func waitNeonPingBlocking(timeout: TimeInterval = 5) -> Bool {
+
+        Task.shared.neon = NeonTimeEchoClient()
+
+        var ok = false
+        let group = DispatchGroup()
+        group.enter()
+
+        _Concurrency.Task {
+            ok = await Task.shared.neon!.pingOnce(
+                hostIP: Task.shared.neonIP,
+                timeoutSeconds: timeout
+            )
+            group.leave()
+        }
+
+        let result = group.wait(timeout: .now() + timeout)
+
+        if result == .timedOut {
+            ok = false
+        }
+
+        return ok
+    }
 
     func createSection(section: Section, test: Test) -> String {
         preview = .variablesSection
@@ -190,6 +357,7 @@ class Task {
     }
 
     func createTask(section: Section, scene: Scene, test: Test) -> String {
+        self.scaleTime = 0
         preview = .previewScene
         let sceneNumber = section.scenes.firstIndex(where: { $0 === scene }) ?? 0
 
@@ -215,6 +383,7 @@ class Task {
     }
 
     func createTask(stimulus: Stimulus) -> String {
+        self.scaleTime = 0
         preview = .previewStimulus
         let test = createTest(stimulus: stimulus, test: Flow.shared.test)
         createRandomSeeds(from: test)
@@ -277,6 +446,21 @@ class Task {
         xButtonPosition = .topLeft
         responseMovingObject = nil
         responseKeyboard = ""
+        
+        scaleTime = 0
+        warningTrackerPause = .no
+        warningTracker = false
+        testUsesTrackerSeeSo = false
+        testUsesTrackerARKit = false
+        testUsesLongAudios = false
+        testUsesNeonSync = false
+        testUsesReferenceMakers = false
+        
+        trackerCoordinates = .cartesian
+        trackerFirstUnit = .none
+        trackerSecondUnit = .none
+        distanceUnit = .none
+        startingDistanceInCm = 0
     }
 
     private func importSettings(from test: Test) -> String {
@@ -300,7 +484,6 @@ class Task {
             delayAudio = Flow.shared.settings.delayAudio120
         }
         Flow.shared.frameControl = FrameControl(frameRate: Flow.shared.settings.frameRate,
-                                                maximumFrameRate: Double(Flow.shared.settings.maximumFrameRate),
                                                 delayAudio: Double(delayAudio))
 
         for variable in test.allVariables {
@@ -308,8 +491,8 @@ class Task {
                 let sceneName = variable.scene?.name.string ?? "unknown"
                 let sectionName = variable.section?.name.string ?? "unknown"
                 return """
-                ERROR: variable: \(variable.name) in scene: \(sceneName) and section: \(sectionName)
-                has no list assigned.
+                ERROR: the variable: \(variable.name) in scene: \(sceneName) and \
+                section: \(sectionName) has no list assigned.
                 """
             }
             let listError = listOfValues.calculateGoodValues()
@@ -325,15 +508,15 @@ class Task {
                     if let varProperty = variable.selection.properties.first(where: { $0.somethingId == variable.id}) {
                         let number = varProperty.float.toInt
                         if number > listOfValues.values.count { return """
-                            ERROR: in variable: \(variable.name).
-                            The listOfValues: \(listOfValues.name.string) has \(listOfValues.values.count) values
-                            and you are selecting the value \(number) as first value.
+                            ERROR: the variable: \(variable.name) has been asigned a list of \
+                            values: \(listOfValues.name.string) that contains \(listOfValues.values.count) \
+                            values, yet you are selecting value #\(number) as the first value.
                             """ }
                     } else {
                         if listOfValues.values.count < 2 { return """
-                            ERROR: in variable: \(variable.name).
-                            The listOfValues: \(listOfValues.name.string) has \(listOfValues.values.count) values
-                            and for a variable of type correct/incorrect you need at least 2 values.
+                            ERROR: the variable: \(variable.name) uses a correct/incorrect type but \
+                            the list of values: \(listOfValues.name.string) only contains \
+                            \(listOfValues.values.count) value. 2 values are required for this variable type.
                             """
                         }
                     }
@@ -777,13 +960,60 @@ class Task {
         }
     }
 
-    func saveTestAsResult() {
-
+    func saveTestAsResult(offset: Double,
+                          slope: Double,
+                          halfMinRtt: Double,
+                          rse: Double,
+                          numberOfSamples: Int,
+                          neonLinearModel: Bool,
+                          neonSyncError: Bool,
+                          calculationsError: Bool) {
+        
         let result = Result(name: name, order: Flow.shared.results.count)
 
         result.responseKeyboard = responseKeyboard
-
-        let testSettings = """
+        
+        var testSettings = ""
+        
+        if calculationsError {
+            testSettings += "NEON EYE TRACKER CLOCK SYNC\n"
+            testSettings += """
+        WARNING: Unexpected error. Unable to synchronize the eye tracker with the device clock.
+        """
+            testSettings += Constants.separator
+            
+        } else if neonSyncError {
+            let interceptString = (offset / 1000.0).toString
+            let slopeString = "NaN"
+            let halfMinRttString = halfMinRtt.toString
+            let rseString = rse.toString
+            
+            testSettings += "NEON EYE TRACKER CLOCK SYNC\n"
+            testSettings += """
+        WARNING: Message exchange with the Neon eye tracker stopped unexpectedly, \
+        likely due to a local network issue. As a result, clock drift could not be computed.\n
+        """
+            testSettings += "Estimated clock difference: \(interceptString) s\n"
+            testSettings += "Estimated clock drift: \(slopeString) ms/hour\n"
+            testSettings += "Theoretical sync resolution (½ RTTmin): \(halfMinRttString) ms\n"
+            testSettings += "Clock sync precision (Residual Standard Error): \(rseString) ms\n"
+            testSettings += "Based on \(numberOfSamples) sync messages." + Constants.separator
+            
+        } else if neonLinearModel {
+            let interceptString = (offset / 1000.0).toString
+            let slopeString = (slope * 3_600_000.0).toString
+            let halfMinRttString = halfMinRtt.toString
+            let rseString = rse.toString
+            
+            testSettings += "NEON EYE TRACKER CLOCK SYNC\n"
+            testSettings += "Estimated clock difference: \(interceptString) s\n"
+            testSettings += "Estimated clock drift: \(slopeString) ms/hour\n"
+            testSettings += "Theoretical sync resolution (½ RTTmin): \(halfMinRttString) ms\n"
+            testSettings += "Clock sync precision (Residual Standard Error): \(rseString) ms\n"
+            testSettings += "Based on \(numberOfSamples) sync messages." + Constants.separator
+        }
+        
+        testSettings += """
         TEST: \(result.name.string)
         USER: \(Flow.shared.settings.userProperty.string)
         DATE: \(result.dateString)
@@ -793,7 +1023,14 @@ class Task {
 
         var testOptions = ["FRAME RATE: \(Flow.shared.test.frameRate.string)"]
 
-        if Flow.shared.settings.device.type != .mac  {
+        
+        var shouldUseMacConfiguration = false
+        if #available(iOS 14.0, *) {
+            if ProcessInfo.processInfo.isiOSAppOnMac {
+                shouldUseMacConfiguration = true
+            }
+        }
+        if !shouldUseMacConfiguration {
             testOptions += ["LUMINANCE: \(Flow.shared.test.brightness.string)"]
         }
         
@@ -814,7 +1051,7 @@ class Task {
             Constants.separator + testOptionsString + Constants.separator
 
         for sectionTask in sectionTasks {
-            let sectionResult = sectionTask.calculateResultInfo()
+            let sectionResult = sectionTask.calculateResultInfo(offset: offset, slope: slope)
             result.data += sectionResult.result
             result.data += Constants.separator
             result.csvs.append(sectionResult.csv0)
@@ -824,9 +1061,16 @@ class Task {
                 result.csvNames.append(sectionResult.csv1Name)
             }
             if sectionResult.csv2 != "" {
-                print("Appending CSV2: \(sectionResult.csv2Name)")
                 result.csvs.append(sectionResult.csv2)
                 result.csvNames.append(sectionResult.csv2Name)
+            }
+            if sectionResult.csv3 != "" {
+                result.csvs.append(sectionResult.csv3)
+                result.csvNames.append(sectionResult.csv3Name)
+            }
+            if sectionResult.csvEnhanced != "" {
+                result.csvs.append(sectionResult.csvEnhanced)
+                result.csvNames.append(sectionResult.csvEnhancedName)
             }
         }
 
@@ -871,3 +1115,10 @@ class Task {
         _ = Flow.shared.createSaveAndSelectNewResult(result)
     }
 }
+
+
+
+
+
+
+

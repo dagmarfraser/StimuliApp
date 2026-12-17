@@ -74,17 +74,20 @@ struct TouchInView {
     }
 }
 
+
 extension DisplayRender {
     
     func touchesBegan(_ view: UIView, touches: Set<UITouch>, with event: UIEvent?) {
         guard let uitouch = touches.first else { return }
         guard let coalescedTouches = event?.coalescedTouches(for: uitouch) else { return }
         guard let touch = coalescedTouches.first else { return }
-
-        let time = touch.timestamp - Flow.shared.frameControl.initSceneTime
-
-        guard time > 0 else { return }
-
+        
+        let trial = Task.shared.sectionTask.currentTrial
+        let array = Task.shared.sceneTask.realStartTime
+        guard (0 <= trial && trial < array.count) else { return }
+        
+        let time = touch.timestamp - array[trial]
+        
         Task.shared.sceneTask.badTiming = time < Task.shared.sceneTask.responseStart
             || time > Task.shared.sceneTask.responseEnd
 
@@ -93,7 +96,7 @@ extension DisplayRender {
         touching = true
         
         let touchInView = TouchInView(touch: touch,
-                                      time: time,
+                                      time: touch.timestamp,
                                       view: view,
                                       originX: Task.shared.sceneTask.responseOrigin.x,
                                       originY: Task.shared.sceneTask.responseOrigin.y,
@@ -119,7 +122,7 @@ extension DisplayRender {
             if let eventTouches = event?.allTouches {
                 for t in eventTouches {
                     twoTouches.append(TouchInView(touch: t,
-                                                  time: time,
+                                                  time: touch.timestamp,
                                                   view: view,
                                                   originX: Task.shared.sceneTask.responseOrigin.x,
                                                   originY: Task.shared.sceneTask.responseOrigin.y,
@@ -152,7 +155,13 @@ extension DisplayRender {
             let responseStart = Task.shared.sceneTask.responseStart
             let responseEnd = Task.shared.sceneTask.responseEnd
             let responseOutWindow = Task.shared.sceneTask.responseOutWindow
-            
+
+            // Scene start = presented time of the scene's first frame (same clock as touch.timestamp)
+            let trial = Task.shared.sectionTask.currentTrial
+            let startTimes = Task.shared.sceneTask.realStartTime
+            guard (0 <= trial && trial < startTimes.count) else { return }
+            let sceneStart = startTimes[trial]
+
             // Collection for screen coordinates (for visualization)
             var touchPoints: [SIMD2<Float>] = []
             // Flag to track if we need to record data
@@ -166,10 +175,8 @@ extension DisplayRender {
                     // Process all coalesced touches for high-frequency capture (240Hz Apple Pencil)
                     for i in 0..<touchCount {
                         let touch = coalescedTouches[i]
-                        let time = touch.timestamp - Flow.shared.frameControl.initSceneTime
-                        
-                        guard time > 0 else { continue }
-                        
+                        let time = touch.timestamp - sceneStart
+
                         let badTiming = time < responseStart || time > responseEnd
                         guard !badTiming || responseOutWindow else { continue }
                         
@@ -206,7 +213,7 @@ extension DisplayRender {
                         Task.shared.userResponse.yTouches.append(y)
                         Task.shared.userResponse.radiusTouches.append(polar.radius)
                         Task.shared.userResponse.angleTouches.append(polar.angle)
-                        Task.shared.userResponse.clocks.append(time)
+                        Task.shared.userResponse.clocks.append(touch.timestamp)  // raw, like upstream
                     }
                     
                     // Always include the most recent touch point for visualization
@@ -257,9 +264,11 @@ extension DisplayRender {
             guard let coalescedTouches = event?.coalescedTouches(for: uitouch) else { return }
             guard let touch = coalescedTouches.first else { return }
 
-            let time = touch.timestamp - Flow.shared.frameControl.initSceneTime
-
-            guard time > 0 else { return }
+            let trial = Task.shared.sectionTask.currentTrial
+            let array = Task.shared.sceneTask.realStartTime
+            guard (0 <= trial && trial < array.count) else { return }
+            
+            let time = touch.timestamp - array[trial]
 
             Task.shared.sceneTask.badTiming = time < Task.shared.sceneTask.responseStart
                 || time > Task.shared.sceneTask.responseEnd
@@ -273,10 +282,10 @@ extension DisplayRender {
                 Task.shared.userResponse.string = String(float)
             }
 
-            Task.shared.userResponse.clocks.append(time)
+            Task.shared.userResponse.clocks.append(touch.timestamp)
             Task.shared.responseMovingObject = nil
-            Task.shared.userResponse.liftClock = touch.timestamp - Flow.shared.frameControl.initSceneTime
-            displayRenderDelegate?.stopAudio()
+            Task.shared.userResponse.liftClock = touch.timestamp
+            displayRenderDelegate?.stopAudio(forceStop: false)
             responded = true
 
         case .moveObject:
@@ -286,9 +295,11 @@ extension DisplayRender {
             guard let coalescedTouches = event?.coalescedTouches(for: uitouch) else { return }
             guard let touch = coalescedTouches.first else { return }
 
-            let time = touch.timestamp - Flow.shared.frameControl.initSceneTime
-
-            guard time > 0 else { return }
+            let trial = Task.shared.sectionTask.currentTrial
+            let array = Task.shared.sceneTask.realStartTime
+            guard (0 <= trial && trial < array.count) else { return }
+            
+            let time = touch.timestamp - array[trial]
 
             Task.shared.sceneTask.badTiming = time < Task.shared.sceneTask.responseStart
                 || time > Task.shared.sceneTask.responseEnd
@@ -303,8 +314,8 @@ extension DisplayRender {
                 if let float = Task.shared.userResponse.float {
                     Task.shared.userResponse.string = String(float)
                 }
-                Task.shared.userResponse.liftClock = touch.timestamp - Flow.shared.frameControl.initSceneTime
-                displayRenderDelegate?.stopAudio()
+                Task.shared.userResponse.liftClock = touch.timestamp
+                displayRenderDelegate?.stopAudio(forceStop: false)
                 responded = true
             }
             
@@ -314,9 +325,11 @@ extension DisplayRender {
             guard let coalescedTouches = event?.coalescedTouches(for: uitouch) else { return }
             guard let touch = coalescedTouches.first else { return }
 
-            let time = touch.timestamp - Flow.shared.frameControl.initSceneTime
-
-            guard time > 0 else { return }
+            let trial = Task.shared.sectionTask.currentTrial
+            let array = Task.shared.sceneTask.realStartTime
+            guard (0 <= trial && trial < array.count) else { return }
+            
+            let time = touch.timestamp - array[trial]
 
             Task.shared.sceneTask.badTiming = time < Task.shared.sceneTask.responseStart
                 || time > Task.shared.sceneTask.responseEnd
@@ -325,25 +338,21 @@ extension DisplayRender {
 
             touching = false
             Task.shared.responseMovingObject = nil
-            
-            // Record lift time
-            Task.shared.userResponse.liftClock = touch.timestamp - Flow.shared.frameControl.initSceneTime
+
+            // Record lift time (raw touch.timestamp, as upstream now stores all clocks)
+            Task.shared.userResponse.liftClock = touch.timestamp
 
             // Mark the trial as answered (so respondedInTime is not set to false),
             // but leave responded = false so several strokes can still be drawn
             if Task.shared.userResponse.string == nil {
                 Task.shared.userResponse.string = "path"
             }
-            
-            // Clear the trails when stylus is lifted
-            // clearTrails()
-            // or
+
             // Fade out the trails when stylus is lifted
             fadeTrails()
-            
-            
+
             // Don't end the trial yet - this allows multiple touch-lift cycles
-            
+
         case .leftRight, .topBottom, .touch, .twoFingersTouch, .touchObject,
              .touchMultipleObjects, .keyboard, .keys, .none:
             // No special handling for these during touchesEnded
@@ -381,7 +390,7 @@ extension DisplayRender {
             Task.shared.userResponse.xTouches.append(touchInView.x)
             Task.shared.userResponse.yTouches.append(touchInView.y)
             Task.shared.userResponse.clocks.append(touchInView.time)
-            displayRenderDelegate?.stopAudio()
+            displayRenderDelegate?.stopAudio(forceStop: false)
             responded = true
         } else if touchInView.location.x > 2 * touchInView.screenSize.width / 3 {
             Task.shared.userResponse.float = Task.shared.sceneTask.responseObject[1]
@@ -391,7 +400,7 @@ extension DisplayRender {
             Task.shared.userResponse.xTouches.append(touchInView.x)
             Task.shared.userResponse.yTouches.append(touchInView.y)
             Task.shared.userResponse.clocks.append(touchInView.time)
-            displayRenderDelegate?.stopAudio()
+            displayRenderDelegate?.stopAudio(forceStop: false)
             responded = true
         }
     }
@@ -405,7 +414,7 @@ extension DisplayRender {
             Task.shared.userResponse.xTouches.append(touchInView.x)
             Task.shared.userResponse.yTouches.append(touchInView.y)
             Task.shared.userResponse.clocks.append(touchInView.time)
-            displayRenderDelegate?.stopAudio()
+            displayRenderDelegate?.stopAudio(forceStop: false)
             responded = true
         } else if touchInView.location.y > 2 * touchInView.screenSize.height / 3 {
             Task.shared.userResponse.float = Task.shared.sceneTask.responseObject[1]
@@ -415,7 +424,7 @@ extension DisplayRender {
             Task.shared.userResponse.xTouches.append(touchInView.x)
             Task.shared.userResponse.yTouches.append(touchInView.y)
             Task.shared.userResponse.clocks.append(touchInView.time)
-            displayRenderDelegate?.stopAudio()
+            displayRenderDelegate?.stopAudio(forceStop: false)
             responded = true
         }
     }
@@ -427,7 +436,7 @@ extension DisplayRender {
         Task.shared.userResponse.radiusTouches.append(polar.radius)
         Task.shared.userResponse.angleTouches.append(polar.angle)
         Task.shared.userResponse.clocks.append(touchInView.time)
-        displayRenderDelegate?.stopAudio()
+        displayRenderDelegate?.stopAudio(forceStop: false)
         Task.shared.userResponse.string = "touch"
         responded = true
     }
@@ -446,7 +455,7 @@ extension DisplayRender {
         Task.shared.userResponse.radiusTouch2 = polar2.radius
         Task.shared.userResponse.angleTouch2 = polar2.angle
 
-        displayRenderDelegate?.stopAudio()
+        displayRenderDelegate?.stopAudio(forceStop: false)
         Task.shared.userResponse.string = "two fingers touch"
         responded = true
     }
@@ -479,8 +488,10 @@ extension DisplayRender {
         var posX = touchInView.realX - centerX
         var posY = touchInView.realY - centerY
 
-        posX = posX * cos(rotation) + posY * sin(rotation)
-        posY = -posX * sin(rotation) + posY * cos(rotation)
+        let rotatedX = posX * cos(rotation) + posY * sin(rotation)
+        let rotatedY = -posX * sin(rotation) + posY * cos(rotation)
+        posX = rotatedX
+        posY = rotatedY
 
         if shapeType == 0 {        //rectangle
             if abs(posX) < xSize / 2 && abs(posY) < ySize / 2 {
@@ -519,7 +530,7 @@ extension DisplayRender {
                     Task.shared.userResponse.xTouches.append(touchInView.x)
                     Task.shared.userResponse.yTouches.append(touchInView.y)
                     Task.shared.userResponse.clocks.append(touchInView.time)
-                    displayRenderDelegate?.stopAudio()
+                    displayRenderDelegate?.stopAudio(forceStop: false)
                     responded = true
                     return
                 }
@@ -534,7 +545,7 @@ extension DisplayRender {
                 Task.shared.userResponse.xTouches.append(touchInView.x)
                 Task.shared.userResponse.yTouches.append(touchInView.y)
                 Task.shared.userResponse.clocks.append(touchInView.time)
-                displayRenderDelegate?.stopAudio()
+                displayRenderDelegate?.stopAudio(forceStop: false)
                 responded = true
             }
         }
@@ -564,7 +575,7 @@ extension DisplayRender {
                     } else if Task.shared.userResponse.multipleInts.count >= multipleTouches {
                         Task.shared.userResponse.string! += ";\(objectValue)"
                         Task.shared.userResponse.clocks.append(touchInView.time)
-                        displayRenderDelegate?.stopAudio()
+                        displayRenderDelegate?.stopAudio(forceStop: false)
                         responded = true
                         return
                     } else {
@@ -580,7 +591,7 @@ extension DisplayRender {
                 Task.shared.userResponse.multipleFloats = []
                 Task.shared.userResponse.string = "NaN"
                 Task.shared.userResponse.clocks.append(touchInView.time)
-                displayRenderDelegate?.stopAudio()
+                displayRenderDelegate?.stopAudio(forceStop: false)
                 responded = true
             }
         }
@@ -594,9 +605,11 @@ extension DisplayRender {
             guard let coalescedTouches = event?.coalescedTouches(for: uitouch) else { return }
             // Process ALL coalesced touches for high-frequency capture at 240Hz
             for touch in coalescedTouches {
-                let time = touch.timestamp - Flow.shared.frameControl.initSceneTime
-
-                guard time > 0 else { return }
+                let trial = Task.shared.sectionTask.currentTrial
+                let array = Task.shared.sceneTask.realStartTime
+                guard (0 <= trial && trial < array.count) else { return }
+                
+                let time = touch.timestamp - array[trial]
 
                 Task.shared.sceneTask.badTiming = time < Task.shared.sceneTask.responseStart
                     || time > Task.shared.sceneTask.responseEnd
@@ -604,7 +617,7 @@ extension DisplayRender {
                 guard !Task.shared.sceneTask.badTiming || Task.shared.sceneTask.responseOutWindow else { return }
 
                 let touchInView = TouchInView(touch: touch,
-                                              time: time,
+                                              time: touch.timestamp,
                                               view: view,
                                               originX: Task.shared.sceneTask.responseOrigin.x,
                                               originY: Task.shared.sceneTask.responseOrigin.y,
@@ -617,7 +630,7 @@ extension DisplayRender {
                 let polar = touchInView.polar
                 Task.shared.userResponse.radiusTouches.append(polar.radius)
                 Task.shared.userResponse.angleTouches.append(polar.angle)
-                Task.shared.userResponse.clocks.append(time)
+                Task.shared.userResponse.clocks.append(touch.timestamp)
                 Task.shared.userResponse.enhancedTouchData.append(touchInView.enhancedData)
             }
         }
@@ -627,9 +640,11 @@ extension DisplayRender {
         for uitouch in touches {
             guard let coalescedTouches = event?.coalescedTouches(for: uitouch) else { return }
             for touch in coalescedTouches {
-                let time = touch.timestamp - Flow.shared.frameControl.initSceneTime
-
-                guard time > 0 else { return }
+                let trial = Task.shared.sectionTask.currentTrial
+                let array = Task.shared.sceneTask.realStartTime
+                guard (0 <= trial && trial < array.count) else { return }
+                
+                let time = touch.timestamp - array[trial]
 
                 Task.shared.sceneTask.badTiming = time < Task.shared.sceneTask.responseStart
                     || time > Task.shared.sceneTask.responseEnd
@@ -637,7 +652,7 @@ extension DisplayRender {
                 guard !Task.shared.sceneTask.badTiming || Task.shared.sceneTask.responseOutWindow else { return }
 
                 let touchInView = TouchInView(touch: touch,
-                                              time: time,
+                                              time: touch.timestamp,
                                               view: view,
                                               originX: Task.shared.sceneTask.responseOrigin.x,
                                               originY: Task.shared.sceneTask.responseOrigin.y,
@@ -646,7 +661,6 @@ extension DisplayRender {
                                               unit1: Task.shared.sceneTask.responseSecondUnit)
 
 
-                let trial = Task.shared.sectionTask.currentTrial
                 let numberOfObjects = DataTask.metalValues.count
 
                 if Task.shared.responseMovingObject == nil {
@@ -660,7 +674,7 @@ extension DisplayRender {
                                     let polar = touchInView.polar
                                     Task.shared.userResponse.radiusTouches.append(polar.radius)
                                     Task.shared.userResponse.angleTouches.append(polar.angle)
-                                    Task.shared.userResponse.clocks.append(time)
+                                    Task.shared.userResponse.clocks.append(touch.timestamp)
 
                                     Task.shared.userResponse.enhancedTouchData.append(touchInView.enhancedData)
                                     
@@ -684,7 +698,7 @@ extension DisplayRender {
                     let polar = touchInView.polar
                     Task.shared.userResponse.radiusTouches.append(polar.radius)
                     Task.shared.userResponse.angleTouches.append(polar.angle)
-                    Task.shared.userResponse.clocks.append(time)
+                    Task.shared.userResponse.clocks.append(touch.timestamp)
 
                     Task.shared.sceneTask.xCenter0[trial][object] = touchInView.realX
                     Task.shared.sceneTask.yCenter0[trial][object] = touchInView.realY
@@ -732,8 +746,9 @@ extension DisplayRender {
                 Task.shared.userResponse.multipleFloats = []
                 Task.shared.userResponse.string = "NaN"
             }
-            displayRenderDelegate?.stopAudio()
+            displayRenderDelegate?.stopAudio(forceStop: false)
             responded = true
         }
     }
 }
+

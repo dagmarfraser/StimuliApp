@@ -24,6 +24,23 @@ extension Task {
         sceneTask.numberOfTrials = sectionTask.numberOfTrials
         sceneTask.numberOfLayers = scene.numberOfLayers.selectedValue + 1
         sceneTask.continuousResolution = scene.continuousResolution.selectedValue == 0 ? false : true
+        
+        sceneTask.gazeFixation = scene.gazeFixation?.selectedValue == 1 ? true : false
+        sceneTask.distanceFixation = scene.distanceFixation?.selectedValue == 1 ? true : false
+        sceneTask.distanceInScreen = scene.distanceInScreen?.selectedValue == 1 ? true : false
+
+        if let gazeFixation = scene.gazeFixation {
+            if gazeFixation.properties.count > 0 {
+                sceneTask.maxGazeErrorInPixels = gazeFixation.properties[0].float
+            }
+        }
+        
+        if let distanceFixation = scene.distanceFixation {
+            if distanceFixation.properties.count > 0 {
+                sceneTask.maxDistanceErrorInCm = startingDistanceInCm + distanceFixation.properties[0].float
+                sceneTask.minDistanceErrorInCm = startingDistanceInCm - distanceFixation.properties[0].float
+            }
+        }
 
         createDots()
         for _ in 0 ..< sceneTask.numberOfTrials {
@@ -199,7 +216,8 @@ extension Task {
         let end = zip(start, duration).map(+)
 
         // type and type properties
-        let typeValues = Array(repeating: Float(stimulus.typeProperty.selectedValue), count: trials) //0
+        let realValue = StimuliType.allCases.firstIndex(where: { $0.name == stimulus.typeProperty.string }) ?? 0
+        let typeValues = Array(repeating: Float(realValue), count: trials) //0
         var typePropValues = Array(repeating: zeroArray, count: 20) //1...20
         index = 0
         for property in stimulus.typeProperty.properties {
@@ -487,33 +505,35 @@ extension Task {
     }
 
     private func modifyPureTonesDuration(trial: Int, maxTime: Int) {
-        let maxTimeFloat = Float(maxTime) / Float(Flow.shared.settings.frameRate)
-        for i in 0 ..< sceneTask.audioObjects[trial].count {
-
-            let old = sceneTask.audioObjects[trial][i]
-            let end = min(sceneTask.audioObjects[trial][i].end, maxTime)
-            let endFloat = min(sceneTask.audioObjects[trial][i].endFloat, maxTimeFloat)
-
-            let new = AudioObject(activated: old.activated,
-                                     dependCorrection: old.dependCorrection,
-                                     start: old.start,
-                                     end: end,
-                                     startFloat: old.startFloat,
-                                     endFloat: endFloat,
-                                     amplitude: old.amplitude,
-                                     frequency: old.frequency,
-                                     channel: old.channel,
-                                     url: old.url)
-
-            sceneTask.audioObjects[trial][i] = new
+        if !Task.shared.testUsesLongAudios {
+            let maxTimeFloat = Float(maxTime) / Float(Flow.shared.settings.frameRate)
+            for i in 0 ..< sceneTask.audioObjects[trial].count {
+                
+                let old = sceneTask.audioObjects[trial][i]
+                let end = min(sceneTask.audioObjects[trial][i].end, maxTime)
+                let endFloat = min(sceneTask.audioObjects[trial][i].endFloat, maxTimeFloat)
+                
+                let new = AudioObject(activated: old.activated,
+                                      dependCorrection: old.dependCorrection,
+                                      start: old.start,
+                                      end: end,
+                                      startFloat: old.startFloat,
+                                      endFloat: endFloat,
+                                      amplitude: old.amplitude,
+                                      frequency: old.frequency,
+                                      channel: old.channel,
+                                      url: old.url)
+                
+                sceneTask.audioObjects[trial][i] = new
+            }
         }
     }
 
     private func createImage(from object: Object, objectNumber: Int) -> String {
         guard let listOfImages = Flow.shared.test.listsOfValues.first(where: { $0.type == .images }) else {
             return """
-            ERROR: there is not a list of images. Go to the "list" menu to create a list containing all \
-            the images you want to draw.
+            ERROR: No list of images found.  
+            Please go to the “List” menu and create a list that contains all the images you wish to draw.
             """
         }
 
@@ -562,8 +582,8 @@ extension Task {
     private func createText(from object: Object, objectNumber: Int) -> String {
         guard let listOfTexts = Flow.shared.test.listsOfValues.first(where: { $0.dimensions == 5 }) else {
             return  """
-            ERROR: there is not a list of texts. Go to the "list" menu to create a list containing all \
-            the texts you want to draw.
+            ERROR: No list of texts found.  
+            Please go to the “List” menu and create a list that contains all the texts you wish to draw.
             """
         }
         guard let stimulus = object.stimulus else { return "" }
@@ -684,8 +704,8 @@ extension Task {
 
         guard let listOfVideos = Flow.shared.test.listsOfValues.first(where: { $0.type == .videos }) else {
             return  """
-            ERROR: there is not a list of videos. Go to the "list" menu to create a list containing all \
-            the videos you want to play.
+            ERROR: No list of videos found.  
+            Please go to the “List” menu and create a list that contains all the videos you wish to play.
             """
         }
         guard let stimulus = object.stimulus else { return "" }
@@ -816,8 +836,8 @@ extension Task {
         if type == .audio {
             guard let listOfAudios = Flow.shared.test.listsOfValues.first(where: { $0.type == .audios }) else {
                 return  """
-                ERROR: there is not a list of audios. Go to the "list" menu to create a list containing all \
-                the audios you want to play.
+                ERROR: No list of audios found.  
+                Please go to the “List” menu and create a list that contains all the audios you wish to play.
                 """
             }
 
@@ -1167,3 +1187,4 @@ extension Task {
         return ""
     }
 }
+

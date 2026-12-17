@@ -156,7 +156,6 @@ class SceneTask {
 
     var id: String = ""
     var name: String = ""
-    var frameControl: Bool = true
     var seeds: [Seed] = [] //trial
 
     var activatedBools: [[Bool]] = [] //trial * object
@@ -173,6 +172,12 @@ class SceneTask {
 
     var numberOfLayers: Int = 1
     var continuousResolution = false
+    var gazeFixation = false
+    var distanceFixation = false
+    var distanceInScreen = false
+    var maxGazeErrorInPixels: Float = 0
+    var maxDistanceErrorInCm: Float = 0
+    var minDistanceErrorInCm: Float = 0
 
     var backgroundFloats: [[Float]] = [] //trial * variable
     var metalFloats: [[[Float]]] = [] //trial * object * variable
@@ -216,9 +221,10 @@ class SceneTask {
     var isRealResponse: Bool = false
 
     var userResponses: [UserResponse] = [] //trial
+    var trackerResponses: [TrackerResponse] = [] //trial
+    var distanceResponses: [DistanceResponse] = [] //trial
     var realStartTime: [Double] = [] // trial
     var realEndTime: [Double] = [] // trial
-    var delayTime: [Double] = [] // trial
 
     var dotsBorder: Bool = false
 
@@ -227,21 +233,10 @@ class SceneTask {
         return continuousResolution ? numberOfLayers + 2 : numberOfLayers - 1
     }
 
-    func saveSceneTime(time: Double) {
-        let count = realEndTime.count
-        if count > 0 {
-            realEndTime[count - 1] = time
-        }
-    }
-
-    func saveSceneData(startTime: Double, startTimeReal: Double, trial: Int) {
+    func saveSceneData(trial: Int) {
 
         userResponses.append(Task.shared.userResponse)
-
-        realStartTime.append(startTime)
-        realEndTime.append(startTime)
-        delayTime.append(max((startTimeReal - startTime), 0))
-
+        
         if isNotRealResponse || isRealResponse {
 
             if Task.shared.sceneTask.badTiming || Task.shared.userResponse.string == nil {
@@ -500,3 +495,4 @@ class SceneTask {
         }
     }
 }
+

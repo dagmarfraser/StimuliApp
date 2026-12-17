@@ -14,7 +14,11 @@ var elapsed: Double = 0
 // MARK: - Protocol
 protocol DisplayRenderDelegate: AnyObject {
 
-    func addBackButton(position: FixedXButton)
+    func addBackButton(position: FixedXButton,
+                       markers: Bool,
+                       markersSize: Int,
+                       markersHorizontal: Int,
+                       markersVertical: Int)
 
     func end()
     func clear()
@@ -25,13 +29,14 @@ protocol DisplayRenderDelegate: AnyObject {
     func stopVideo()
     func playAudios(audio: [Float])
     func playAudio()
-    func stopAudio()
+    func stopAudio(forceStop: Bool)
     func stopOneAudio()
     func showKeyboard(type: FixedKeyboard, inTitle: Bool)
     func settingTimeLabel()
     func settingKeyResponses()
     func showFirstMessageTest()
     func pauseToSync()
+    func pauseToWarn(error: ErrorTracker)
 }
 
 // MARK: - DisplayRender
@@ -63,7 +68,6 @@ class DisplayRender {
     var sectionNumber: Int = 0
     var randomSeed: Int = 1
     var responded: Bool = false
-//    var badTiming: Bool = false
     var inactive: Bool = false
     var status: Status = .playing
 
@@ -301,28 +305,26 @@ class DisplayRender {
 
         // in the first scene we give time to initialize the device and everything, so we use a queue
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: {
-            self.displayRenderDelegate?.addBackButton(position: Task.shared.xButtonPosition)
+            self.displayRenderDelegate?.addBackButton(position: Task.shared.xButtonPosition,
+                                                      markers: Task.shared.testUsesReferenceMakers,
+                                                      markersSize: Task.shared.testReferenceMarkersSize,
+                                                      markersHorizontal: Task.shared.testReferenceMarkersHorizontal,
+                                                      markersVertical: Task.shared.testReferenceMarkersVertical)
         })
 
-        if Flow.shared.settings.device.type != .mac {
-            switch Task.shared.preview {
-            case .no:
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: {
-                    self.displayRenderDelegate?.showFirstMessageTest()
-                })
-            default:
-                break
-            }
-        } else {
+        switch Task.shared.preview {
+        case .no:
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: {
                 self.displayRenderDelegate?.showFirstMessageTest()
             })
+        default:
+            break
         }
     }
 
     func initScene() {
 
-        Flow.shared.frameControl.initScene = true
+        Flow.shared.initScene = true
 
         displayRenderDelegate?.clear()
 
@@ -346,6 +348,17 @@ class DisplayRender {
             clearTrails()
         }
 
+        if Task.shared.testUsesTrackerSeeSo {
+            if (trial == 0) {
+                Task.shared.sceneTask.trackerResponses.append(TrackerResponse())
+                Task.shared.sceneTask.distanceResponses.append(DistanceResponse())
+            }
+        } else if Task.shared.testUsesTrackerARKit {
+            if (trial == 0) {
+                Task.shared.sceneTask.distanceResponses.append(DistanceResponse())
+            }
+        }
+
         Task.shared.responseMovingObject = nil
         
         Task.shared.updateScene(device: device, trial: trial, status: status)
@@ -357,12 +370,11 @@ class DisplayRender {
         responseInTitle = Task.shared.sceneTask.responseInTitle
 
         inactive = false
-        Flow.shared.frameControl.measure = true
 
         displayRenderDelegate?.settingKeyResponses()
 
         displayRenderDelegate?.settingTimeLabel()
-
+        
         displayRenderDelegate?.playAudios(audio: Task.shared.sceneTask.audioFloats[trial])
         
     }
@@ -380,6 +392,18 @@ class DisplayRender {
         if responded {
             responded = false
             changeDisplay(realTimeInFrames: timeInFrames)
+        }
+        
+        if (Task.shared.testUsesTrackerSeeSo || Task.shared.testUsesTrackerARKit) && Task.shared.warningTrackerPause != .no {
+            displayRenderDelegate?.pauseToWarn(error: Task.shared.warningTrackerPause)
+        }
+        
+        if Task.shared.testUsesTrackerSeeSo || Task.shared.testUsesTrackerARKit {
+            if Task.shared.warningTracker {
+                Task.shared.sectionTask.respondedInTime = false
+                changeDisplay(realTimeInFrames: timeInFrames)
+                Task.shared.warningTracker = false
+            }
         }
         
         updateLabel()
@@ -400,7 +424,9 @@ class DisplayRender {
             let objectNumber = Task.shared.sceneTask.checkPoints[currentTrial][counter].objectNumber
 
             if startStop(action: action, objectNumber: objectNumber) {
-                timeInFrames += 1
+                if status != .stopped {
+                    timeInFrames += 1
+                }
                 return true
             } else {
                 counter += 1
@@ -451,7 +477,6 @@ class DisplayRender {
         case .endScene:
             if keyboard {
                 inactive = true
-                Flow.shared.frameControl.measure = false
                 displayRenderDelegate?.showKeyboard(type: keyboardType, inTitle: responseInTitle)
             } else {
                 changeDisplay(realTimeInFrames: timeInFrames)
@@ -504,7 +529,7 @@ class DisplayRender {
             return
         }
         inactive = true
-        if Task.shared.sectionTask.sceneNumber < Task.shared.sectionTask.sceneTasks.count - 1 {
+        if Task.shared.sectionTask.sceneNumber < Task.shared.sectionTask.sceneTasks.count - 1 && !Task.shared.warningTracker {
             changeToNextSceneInSection()
         } else {
             var exitLoop = false
@@ -591,18 +616,48 @@ class DisplayRender {
 
     func changeToNextSceneInSection() {
         Task.shared.previousSceneTask = Task.shared.sceneTask
-        Task.shared.sceneTask.saveSceneData(startTime: Flow.shared.frameControl.initSceneTime,
-                                            startTimeReal: Flow.shared.frameControl.initSceneTimeReal,
-                                            trial: Task.shared.sectionTask.currentTrial)
+        Task.shared.previousSceneTrial = Task.shared.sectionTask.totalTrials
+        Task.shared.sceneTask.saveSceneData(trial: Task.shared.sectionTask.currentTrial)
         Task.shared.sectionTask.sceneNumber += 1
         initScene()
     }
 
     func lastSceneOfSection() {
         Task.shared.previousSceneTask = Task.shared.sceneTask
-        Task.shared.sceneTask.saveSceneData(startTime: Flow.shared.frameControl.initSceneTime,
-                                            startTimeReal: Flow.shared.frameControl.initSceneTimeReal,
-                                            trial: Task.shared.sectionTask.currentTrial)
+        Task.shared.previousSceneTrial = Task.shared.sectionTask.totalTrials
+        Task.shared.sceneTask.saveSceneData(trial: Task.shared.sectionTask.currentTrial)
+        
+        let numberOfTrials = Task.shared.sectionTask.sceneTasks[0].realStartTime.count
+        
+        for sceneTask in Task.shared.sectionTask.sceneTasks {
+            while sceneTask.realStartTime.count < numberOfTrials {
+                sceneTask.realStartTime.append(Double.nan)
+                sceneTask.realEndTime.append(Double.nan)
+            }
+        }
+        if Task.shared.testUsesTrackerSeeSo {
+            for sceneTask in Task.shared.sectionTask.sceneTasks {
+                while sceneTask.trackerResponses.count < numberOfTrials {
+                    sceneTask.trackerResponses.append(TrackerResponse())
+                }
+                while sceneTask.distanceResponses.count < numberOfTrials {
+                    sceneTask.distanceResponses.append(DistanceResponse())
+                }
+                while sceneTask.userResponses.count < numberOfTrials {
+                    sceneTask.userResponses.append(UserResponse())
+                }
+            }
+        } else if Task.shared.testUsesTrackerARKit {
+            for sceneTask in Task.shared.sectionTask.sceneTasks {
+                while sceneTask.distanceResponses.count < numberOfTrials {
+                    sceneTask.distanceResponses.append(DistanceResponse())
+                }
+                while sceneTask.userResponses.count < numberOfTrials {
+                    sceneTask.userResponses.append(UserResponse())
+                }
+            }
+        }
+        
         Task.shared.sectionTask.sceneNumber = 0
 
         if Task.shared.sectionTask.respondedInTime {
@@ -630,6 +685,7 @@ class DisplayRender {
         Task.shared.sectionTask.respondedInTime = true
         Task.shared.sectionTask.respondedOutTime = false
 
+        Task.shared.sectionTask.totalTrials += 1
         if Task.shared.sectionTask.currentTrial < Task.shared.sectionTask.numberOfTrials - 1 {
             Task.shared.sectionTask.currentTrial += 1
         } else {

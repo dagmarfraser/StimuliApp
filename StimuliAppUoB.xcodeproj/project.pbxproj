@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		1C05821F2D897F9A00F286E1 /* betaTestv002.json in Resources */ = {isa = PBXBuildFile; fileRef = 1C05821E2D897F9A00F286E1 /* betaTestv002.json */; };
 		1C1628032D75060E00AA48FF /* demoTestEllipse.json in Resources */ = {isa = PBXBuildFile; fileRef = 1C1628022D75060E00AA48FF /* demoTestEllipse.json */; };
+		4FFE54F92A444238008FB50F /* Texts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FFE54F82A444238008FB50F /* Texts.swift */; };
 		741000122466EB2700DCF20F /* FrameControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 741000112466EB2700DCF20F /* FrameControl.swift */; };
 		741BDA52241E986100F6E3BC /* EditListOfValuesBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 741BDA51241E986100F6E3BC /* EditListOfValuesBlock.swift */; };
 		741BDA54241F9CAA00F6E3BC /* SelectListOfValuesBlockMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 741BDA53241F9CAA00F6E3BC /* SelectListOfValuesBlockMenu.swift */; };
@@ -16,8 +17,6 @@
 		743DB58924EFDB1100889FB6 /* contrastDiscriminationDemo.json in Resources */ = {isa = PBXBuildFile; fileRef = 743DB58824EFDB1100889FB6 /* contrastDiscriminationDemo.json */; };
 		743DB58B250121A000889FB6 /* soundDiscriminationDemo.json in Resources */ = {isa = PBXBuildFile; fileRef = 743DB58A250121A000889FB6 /* soundDiscriminationDemo.json */; };
 		745E2115248FD4CF00D28721 /* PositionsBufferProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 745E2114248FD4CF00D28721 /* PositionsBufferProvider.swift */; };
-		7471DE5F23BBAB8300220DCC /* MacBundle.bundle in Embed PlugIns */ = {isa = PBXBuildFile; fileRef = 7471DE5923BBAB2E00220DCC /* MacBundle.bundle */; platformFilter = maccatalyst; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		7471DE6823BBB03000220DCC /* MacApp.m in Sources */ = {isa = PBXBuildFile; fileRef = 7471DE6423BBAC7C00220DCC /* MacApp.m */; };
 		74AEA811243F1E4F00E326F8 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = 74AEA810243F1E4F00E326F8 /* .gitignore */; };
 		74AF81C423B750C9007B73EE /* ObjectFromStimulusMenu2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74AF81C323B750C9007B73EE /* ObjectFromStimulusMenu2.swift */; };
 		74B409C0243EF7F00053AD69 /* LokiHeader.metal in Sources */ = {isa = PBXBuildFile; fileRef = 74B409BF243EF7F00053AD69 /* LokiHeader.metal */; };
@@ -85,6 +84,8 @@
 		96FAF8DD21E61016002C15AC /* Alerts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96FAF8DC21E61016002C15AC /* Alerts.swift */; };
 		96FAF8EC21E655C5002C15AC /* ResultsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96FAF8EB21E655C5002C15AC /* ResultsMenu.swift */; };
 		96FAF8EE21E655DA002C15AC /* RunMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96FAF8ED21E655DA002C15AC /* RunMenu.swift */; };
+		CC2658FB29FD79B50037949B /* CalibrationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC2658FA29FD79B50037949B /* CalibrationViewController.swift */; };
+		CC26590129FF8AC70037949B /* Tracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC26590029FF8AC70037949B /* Tracker.swift */; };
 		CC2CAD3D23AEAA08001E33B8 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CC2CAD3223AEA144001E33B8 /* AudioToolbox.framework */; };
 		CC2F2EC122BA696100C5E7D2 /* EnterSeedsModify.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC2F2EC022BA696100C5E7D2 /* EnterSeedsModify.swift */; };
 		CC3A34BD22969B35008B5FE1 /* SceneTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3A34BC22969B35008B5FE1 /* SceneTask.swift */; };
@@ -99,12 +100,15 @@
 		CC460C9C21E4F83800475EC5 /* Test.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC460C9B21E4F83800475EC5 /* Test.swift */; };
 		CC460CA821E5038B00475EC5 /* DataModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC460CA721E5038B00475EC5 /* DataModel.swift */; };
 		CC460CAB21E5087700475EC5 /* DataModel.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = CC460CA921E5087700475EC5 /* DataModel.xcdatamodeld */; };
+		CC46E44F29FC138A001FF8D7 /* Calibration.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC46E44E29FC138A001FF8D7 /* Calibration.swift */; };
 		CC4BF6C622A91086006C4822 /* Stimuli.metal in Sources */ = {isa = PBXBuildFile; fileRef = CC4BF6C522A91086006C4822 /* Stimuli.metal */; };
 		CC4BF6CA22A916B5006C4822 /* Functions.metal in Sources */ = {isa = PBXBuildFile; fileRef = CC4BF6C922A916B5006C4822 /* Functions.metal */; };
+		CC4F04E32EB4FE52006DFABD /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC4F04E22EB4FE4C006DFABD /* SceneDelegate.swift */; };
 		CC5D18F022A6700B005F69F5 /* CreateFakeTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC5D18EF22A6700B005F69F5 /* CreateFakeTest.swift */; };
+		CC62F8B62A04062000CD27C4 /* CalibrationView.xib in Resources */ = {isa = PBXBuildFile; fileRef = CC62F8B52A04062000CD27C4 /* CalibrationView.xib */; };
+		CC736A632EB9F7B300FE4C06 /* NeonSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC736A622EB9F7AD00FE4C06 /* NeonSync.swift */; };
 		CCB95029222544F7002E0516 /* Variable.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCB95028222544F7002E0516 /* Variable.swift */; };
 		CCB9502B2225519B002E0516 /* EditVariableMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCB9502A2225519B002E0516 /* EditVariableMenu.swift */; };
-		CCC2AFF322881C60008A9441 /* Texts.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCC2AFF222881C60008A9441 /* Texts.swift */; };
 		CCC2AFF5228A984E008A9441 /* CreateConditionsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCC2AFF4228A984E008A9441 /* CreateConditionsMenu.swift */; };
 		CCC2AFF7228A9BD7008A9441 /* EditConditionMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCC2AFF6228A9BD7008A9441 /* EditConditionMenu.swift */; };
 		CCC2AFF9228AB95F008A9441 /* SelectFirstSectionMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCC2AFF8228AB95F008A9441 /* SelectFirstSectionMenu.swift */; };
@@ -141,16 +145,6 @@
 		CCFB8AED228DC69F00D80F65 /* Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCFB8AEC228DC69F00D80F65 /* Content.swift */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXContainerItemProxy section */
-		7471DE6023BBAB8300220DCC /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 9696A68421E3D4F700FE5C56 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 7471DE5823BBAB2E00220DCC;
-			remoteInfo = MacBundle;
-		};
-/* End PBXContainerItemProxy section */
-
 /* Begin PBXCopyFilesBuildPhase section */
 		7471DE6223BBAB8400220DCC /* Embed PlugIns */ = {
 			isa = PBXCopyFilesBuildPhase;
@@ -158,9 +152,18 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				7471DE5F23BBAB8300220DCC /* MacBundle.bundle in Embed PlugIns */,
 			);
 			name = "Embed PlugIns";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CC46E44D29FC065F001FF8D7 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+			);
+			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -168,6 +171,7 @@
 /* Begin PBXFileReference section */
 		1C05821E2D897F9A00F286E1 /* betaTestv002.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = betaTestv002.json; sourceTree = "<group>"; };
 		1C1628022D75060E00AA48FF /* demoTestEllipse.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = demoTestEllipse.json; sourceTree = "<group>"; };
+		4FFE54F82A444238008FB50F /* Texts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Texts.swift; sourceTree = "<group>"; };
 		741000112466EB2700DCF20F /* FrameControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameControl.swift; sourceTree = "<group>"; };
 		741BDA51241E986100F6E3BC /* EditListOfValuesBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditListOfValuesBlock.swift; sourceTree = "<group>"; };
 		741BDA53241F9CAA00F6E3BC /* SelectListOfValuesBlockMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectListOfValuesBlockMenu.swift; sourceTree = "<group>"; };
@@ -175,7 +179,6 @@
 		743DB58824EFDB1100889FB6 /* contrastDiscriminationDemo.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = contrastDiscriminationDemo.json; sourceTree = "<group>"; };
 		743DB58A250121A000889FB6 /* soundDiscriminationDemo.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = soundDiscriminationDemo.json; sourceTree = "<group>"; };
 		745E2114248FD4CF00D28721 /* PositionsBufferProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositionsBufferProvider.swift; sourceTree = "<group>"; };
-		7471DE5923BBAB2E00220DCC /* MacBundle.bundle */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacBundle.bundle; sourceTree = BUILT_PRODUCTS_DIR; };
 		7471DE5B23BBAB2E00220DCC /* MacBundle-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "MacBundle-Info.plist"; sourceTree = "<group>"; };
 		7471DE6323BBAC7C00220DCC /* MacApp.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = MacApp.h; path = "StimuliApp/Supporting Files/MacApp.h"; sourceTree = SOURCE_ROOT; };
 		7471DE6423BBAC7C00220DCC /* MacApp.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = MacApp.m; path = "StimuliApp/Supporting Files/MacApp.m"; sourceTree = SOURCE_ROOT; };
@@ -213,7 +216,6 @@
 		9647AA1F22310C420098C942 /* SelectListOfValuesMenu.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SelectListOfValuesMenu.swift; sourceTree = "<group>"; };
 		9647AA2122310C9A0098C942 /* SelectVariableMenu.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SelectVariableMenu.swift; sourceTree = "<group>"; };
 		964B7AC5228EA75500CCFD9C /* ContentViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ContentViewController.xib; sourceTree = "<group>"; };
-		964B7ACC228EF32900CCFD9C /* MyPlayground.playground */ = {isa = PBXFileReference; lastKnownFileType = file.playground; path = MyPlayground.playground; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.swift; };
 		964B7ACD228EF68A00CCFD9C /* StimulusTypeExtra.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StimulusTypeExtra.swift; sourceTree = "<group>"; };
 		966711C122749D95008FDB1B /* CorrectFromResponseMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorrectFromResponseMenu.swift; sourceTree = "<group>"; };
 		966FF86C227029FA000811EB /* ValueFromVariableMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValueFromVariableMenu.swift; sourceTree = "<group>"; };
@@ -252,6 +254,8 @@
 		96FAF8DC21E61016002C15AC /* Alerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alerts.swift; sourceTree = "<group>"; };
 		96FAF8EB21E655C5002C15AC /* ResultsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsMenu.swift; sourceTree = "<group>"; };
 		96FAF8ED21E655DA002C15AC /* RunMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunMenu.swift; sourceTree = "<group>"; };
+		CC2658FA29FD79B50037949B /* CalibrationViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CalibrationViewController.swift; sourceTree = "<group>"; };
+		CC26590029FF8AC70037949B /* Tracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tracker.swift; sourceTree = "<group>"; };
 		CC2CAD3123AE8E92001E33B8 /* StimuliApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StimuliApp.entitlements; sourceTree = "<group>"; };
 		CC2CAD3223AEA144001E33B8 /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
 		CC2F2EC022BA696100C5E7D2 /* EnterSeedsModify.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnterSeedsModify.swift; sourceTree = "<group>"; };
@@ -267,12 +271,15 @@
 		CC460C9B21E4F83800475EC5 /* Test.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Test.swift; sourceTree = "<group>"; };
 		CC460CA721E5038B00475EC5 /* DataModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataModel.swift; sourceTree = "<group>"; };
 		CC460CAA21E5087700475EC5 /* DataModel.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = DataModel.xcdatamodel; sourceTree = "<group>"; };
+		CC46E44E29FC138A001FF8D7 /* Calibration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Calibration.swift; sourceTree = "<group>"; };
 		CC4BF6C522A91086006C4822 /* Stimuli.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Stimuli.metal; sourceTree = "<group>"; };
 		CC4BF6C922A916B5006C4822 /* Functions.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Functions.metal; sourceTree = "<group>"; };
+		CC4F04E22EB4FE4C006DFABD /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		CC5D18EF22A6700B005F69F5 /* CreateFakeTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateFakeTest.swift; sourceTree = "<group>"; };
+		CC62F8B52A04062000CD27C4 /* CalibrationView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CalibrationView.xib; sourceTree = "<group>"; };
+		CC736A622EB9F7AD00FE4C06 /* NeonSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonSync.swift; sourceTree = "<group>"; };
 		CCB95028222544F7002E0516 /* Variable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Variable.swift; sourceTree = "<group>"; };
 		CCB9502A2225519B002E0516 /* EditVariableMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditVariableMenu.swift; sourceTree = "<group>"; };
-		CCC2AFF222881C60008A9441 /* Texts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Texts.swift; sourceTree = "<group>"; };
 		CCC2AFF4228A984E008A9441 /* CreateConditionsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateConditionsMenu.swift; sourceTree = "<group>"; };
 		CCC2AFF6228A9BD7008A9441 /* EditConditionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditConditionMenu.swift; sourceTree = "<group>"; };
 		CCC2AFF8228AB95F008A9441 /* SelectFirstSectionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectFirstSectionMenu.swift; sourceTree = "<group>"; };
@@ -312,13 +319,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		7471DE5623BBAB2E00220DCC /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		9696A68921E3D4F700FE5C56 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -475,7 +475,6 @@
 			isa = PBXGroup;
 			children = (
 				9696A68C21E3D4F700FE5C56 /* StimuliAppUoB.app */,
-				7471DE5923BBAB2E00220DCC /* MacBundle.bundle */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -575,6 +574,7 @@
 		CC3A34C422969EEF008B5FE1 /* Startup */ = {
 			isa = PBXGroup;
 			children = (
+				CC4F04E22EB4FE4C006DFABD /* SceneDelegate.swift */,
 				9696A68F21E3D4F700FE5C56 /* AppDelegate.swift */,
 			);
 			path = Startup;
@@ -615,6 +615,7 @@
 				CCC938AB22C50815005E47BD /* DisplayPreviewViewController.xib */,
 				96A6D61521F6F3290030B8DD /* MenuTableViewCell.xib */,
 				96457D4F222DA3180015E8FF /* SelectTableViewCell.xib */,
+				CC62F8B52A04062000CD27C4 /* CalibrationView.xib */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -635,6 +636,7 @@
 				CCD9022C222FBB730078F429 /* NavigationControllerTab.swift */,
 				961C1BC8229163D10093583A /* MenuTableViewHeader.swift */,
 				962DD22E22B5558D005BB255 /* TransitionAnimator.swift */,
+				CC2658FA29FD79B50037949B /* CalibrationViewController.swift */,
 				962DD23022B5565E005BB255 /* TransitionCoordinator.swift */,
 			);
 			path = ViewControllers;
@@ -644,10 +646,11 @@
 			isa = PBXGroup;
 			children = (
 				CCD311D92292ADA6004F44E5 /* LokiRandomNumbersInMetal */,
-				964B7ACC228EF32900CCFD9C /* MyPlayground.playground */,
 				9696A6B321E3D63E00FE5C56 /* Helper.swift */,
 				CCDEFE4122A9266C00F01361 /* MetalLibrary.swift */,
-				CCC2AFF222881C60008A9441 /* Texts.swift */,
+				CC736A622EB9F7AD00FE4C06 /* NeonSync.swift */,
+				CC26590029FF8AC70037949B /* Tracker.swift */,
+				4FFE54F82A444238008FB50F /* Texts.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -676,6 +679,7 @@
 				96DD84B921EF1D2B00C0FB36 /* InfoExport.swift */,
 				CCFB8AEC228DC69F00D80F65 /* Content.swift */,
 				96940E6C229A857D00CD1734 /* Display.swift */,
+				CC46E44E29FC138A001FF8D7 /* Calibration.swift */,
 			);
 			path = Screens;
 			sourceTree = "<group>";
@@ -803,23 +807,6 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		7471DE5823BBAB2E00220DCC /* MacBundle */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 7471DE5C23BBAB2E00220DCC /* Build configuration list for PBXNativeTarget "MacBundle" */;
-			buildPhases = (
-				7471DE5523BBAB2E00220DCC /* Sources */,
-				7471DE5623BBAB2E00220DCC /* Frameworks */,
-				7471DE5723BBAB2E00220DCC /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = MacBundle;
-			productName = MacBundle;
-			productReference = 7471DE5923BBAB2E00220DCC /* MacBundle.bundle */;
-			productType = "com.apple.product-type.bundle";
-		};
 		9696A68B21E3D4F700FE5C56 /* StimuliAppUoB */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 9696A6A921E3D4F700FE5C56 /* Build configuration list for PBXNativeTarget "StimuliAppUoB" */;
@@ -828,11 +815,11 @@
 				9696A68921E3D4F700FE5C56 /* Frameworks */,
 				9696A68A21E3D4F700FE5C56 /* Resources */,
 				7471DE6223BBAB8400220DCC /* Embed PlugIns */,
+				CC46E44D29FC065F001FF8D7 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				7471DE6123BBAB8300220DCC /* PBXTargetDependency */,
 			);
 			name = StimuliAppUoB;
 			productName = Stimulios;
@@ -847,13 +834,9 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 1010;
-				LastUpgradeCheck = 1620;
+				LastUpgradeCheck = 2610;
 				ORGANIZATIONNAME = "DAGGR, Ltd";
 				TargetAttributes = {
-					7471DE5823BBAB2E00220DCC = {
-						CreatedOnToolsVersion = 11.3;
-						LastSwiftMigration = 1130;
-					};
 					9696A68B21E3D4F700FE5C56 = {
 						CreatedOnToolsVersion = 10.1;
 						LastSwiftMigration = 1020;
@@ -874,19 +857,11 @@
 			projectRoot = "";
 			targets = (
 				9696A68B21E3D4F700FE5C56 /* StimuliAppUoB */,
-				7471DE5823BBAB2E00220DCC /* MacBundle */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		7471DE5723BBAB2E00220DCC /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		9696A68A21E3D4F700FE5C56 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -900,7 +875,7 @@
 				96E9F47B229EBE2E001A40BE /* SelectViewController.xib in Resources */,
 				CCC938AD22C50815005E47BD /* DisplayPreviewViewController.xib in Resources */,
 				9696A6B221E3D52800FE5C56 /* MainViewController.xib in Resources */,
-				1C1628032D75060E00AA48FF /* demoTestEllipse.json in Resources */,
+				CC62F8B62A04062000CD27C4 /* CalibrationView.xib in Resources */,
 				9644E45421FAF82100387900 /* MenuViewController.xib in Resources */,
 				74AEA811243F1E4F00E326F8 /* .gitignore in Resources */,
 				964B7AC7228EA75500CCFD9C /* ContentViewController.xib in Resources */,
@@ -908,23 +883,16 @@
 				96A6D61721F6F3290030B8DD /* MenuTableViewCell.xib in Resources */,
 				96E9F477229E77C6001A40BE /* InfoExportViewController.xib in Resources */,
 				CCD311C22292A630004F44E5 /* DisplayViewController.xib in Resources */,
-				1C05821F2D897F9A00F286E1 /* betaTestv002.json in Resources */,
 				9696A69721E3D4F700FE5C56 /* Assets.xcassets in Resources */,
 				743DB58B250121A000889FB6 /* soundDiscriminationDemo.json in Resources */,
+				1C1628032D75060E00AA48FF /* demoTestEllipse.json in Resources */,
+				1C05821F2D897F9A00F286E1 /* betaTestv002.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		7471DE5523BBAB2E00220DCC /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				7471DE6823BBB03000220DCC /* MacApp.m in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		9696A68821E3D4F700FE5C56 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -939,14 +907,17 @@
 				9683BF0822A7AA9D00D7FA1B /* Compute.metal in Sources */,
 				96A3E20A21FEE94900585E6E /* StimulusData.swift in Sources */,
 				741000122466EB2700DCF20F /* FrameControl.swift in Sources */,
+				CC2658FB29FD79B50037949B /* CalibrationViewController.swift in Sources */,
 				74AF81C423B750C9007B73EE /* ObjectFromStimulusMenu2.swift in Sources */,
 				CC4BF6CA22A916B5006C4822 /* Functions.metal in Sources */,
+				CC46E44F29FC138A001FF8D7 /* Calibration.swift in Sources */,
 				96F263BA21F3A04400C5F83B /* Modify.swift in Sources */,
 				CCC938AC22C50815005E47BD /* DisplayPreviewViewController.swift in Sources */,
 				CC460CA821E5038B00475EC5 /* DataModel.swift in Sources */,
 				9696A69021E3D4F700FE5C56 /* AppDelegate.swift in Sources */,
 				9601AC3B2223146B00178C62 /* ObjectFromStimulusMenu.swift in Sources */,
 				9606160D22074C1500D41661 /* ListsOfValuesMenu.swift in Sources */,
+				CC736A632EB9F7B300FE4C06 /* NeonSync.swift in Sources */,
 				CC460C9C21E4F83800475EC5 /* Test.swift in Sources */,
 				CC5D18F022A6700B005F69F5 /* CreateFakeTest.swift in Sources */,
 				962586D022B8B4850013EFF2 /* DisplayTouches.swift in Sources */,
@@ -969,7 +940,6 @@
 				CC4BF6C622A91086006C4822 /* Stimuli.metal in Sources */,
 				CCDEFC49221C702C00CF0411 /* ListOfValues.swift in Sources */,
 				CCF5AD1F22969ACC00C3E81F /* Task.swift in Sources */,
-				CCC2AFF322881C60008A9441 /* Texts.swift in Sources */,
 				CCD311CF2292A92B004F44E5 /* Renderer.swift in Sources */,
 				CC3A34BD22969B35008B5FE1 /* SceneTask.swift in Sources */,
 				CC460C7021E4C26900475EC5 /* Settings.swift in Sources */,
@@ -1003,6 +973,7 @@
 				962DD23122B5565E005BB255 /* TransitionCoordinator.swift in Sources */,
 				96DD84BA21EF1D2B00C0FB36 /* InfoExport.swift in Sources */,
 				966711C222749D95008FDB1B /* CorrectFromResponseMenu.swift in Sources */,
+				CC4F04E32EB4FE52006DFABD /* SceneDelegate.swift in Sources */,
 				CCDEFE4222A9266C00F01361 /* MetalLibrary.swift in Sources */,
 				9601AC322221B47000178C62 /* EditListOfValuesTriple.swift in Sources */,
 				CCF075302210B83700274521 /* Property.swift in Sources */,
@@ -1018,6 +989,7 @@
 				CC460C8521E4CE5200475EC5 /* TestsMenu.swift in Sources */,
 				96FAF8EE21E655DA002C15AC /* RunMenu.swift in Sources */,
 				CCDEFC51221D92FF00CF0411 /* SceneData.swift in Sources */,
+				4FFE54F92A444238008FB50F /* Texts.swift in Sources */,
 				96A538B521F3AA86000975E5 /* Main.swift in Sources */,
 				CCC2AFF9228AB95F008A9441 /* SelectFirstSectionMenu.swift in Sources */,
 				CCDEFC4B221D563F00CF0411 /* ListOfValuesData.swift in Sources */,
@@ -1034,6 +1006,7 @@
 				968405AE2214938400D63FE4 /* Units&Measures.swift in Sources */,
 				962DD22F22B5558D005BB255 /* TransitionAnimator.swift in Sources */,
 				9647AA2022310C420098C942 /* SelectListOfValuesMenu.swift in Sources */,
+				CC26590129FF8AC70037949B /* Tracker.swift in Sources */,
 				9644E44E21FA458D00387900 /* EditStimulusMenu.swift in Sources */,
 				96E9F479229E92E9001A40BE /* ContentViewController.swift in Sources */,
 				966FF86D227029FA000811EB /* ValueFromVariableMenu.swift in Sources */,
@@ -1042,15 +1015,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		7471DE6123BBAB8300220DCC /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			platformFilter = maccatalyst;
-			target = 7471DE5823BBAB2E00220DCC /* MacBundle */;
-			targetProxy = 7471DE6023BBAB8300220DCC /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		9696A69821E3D4F700FE5C56 /* LaunchScreen.storyboard */ = {
@@ -1064,63 +1028,6 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
-		7471DE5D23BBAB2E00220DCC /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				DEAD_CODE_STRIPPING = YES;
-				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
-				DEVELOPMENT_TEAM = 554YMB46HK;
-				INFOPLIST_FILE = "$(SRCROOT)/StimuliApp/Supporting Files/MacBundle-Info.plist";
-				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Bundles";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.idibaps.MacBundle;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
-				SUPPORTS_MACCATALYST = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "Startup/MacBundle-Bridging-Header.h";
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				WRAPPER_EXTENSION = bundle;
-			};
-			name = Debug;
-		};
-		7471DE5E23BBAB2E00220DCC /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				DEAD_CODE_STRIPPING = YES;
-				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
-				DEVELOPMENT_TEAM = 554YMB46HK;
-				INFOPLIST_FILE = "$(SRCROOT)/StimuliApp/Supporting Files/MacBundle-Info.plist";
-				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Bundles";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.idibaps.MacBundle;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
-				SKIP_INSTALL = YES;
-				SUPPORTS_MACCATALYST = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "Startup/MacBundle-Bridging-Header.h";
-				SWIFT_VERSION = 5.0;
-				WRAPPER_EXTENSION = bundle;
-			};
-			name = Release;
-		};
 		9696A6A721E3D4F700FE5C56 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1158,13 +1065,14 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 554YMB46HK;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_OPTIMIZATION_LEVEL = s;
+				GCC_OPTIMIZATION_LEVEL = 3;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
@@ -1176,14 +1084,13 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
-				MACOSX_DEPLOYMENT_TARGET = 14.6;
+				MACOSX_DEPLOYMENT_TARGET = 13.4;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				"MTL_ENABLE_MODULES[sdk=*]" = "";
 				MTL_FAST_MATH = YES;
 				MTL_HEADER_SEARCH_PATHS = "$(SRCROOT)/**";
-				"MTL_MATH_MODE[sdk=*]" = "";
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/**";
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -1228,11 +1135,13 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 554YMB46HK;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 3;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
@@ -1240,13 +1149,12 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
-				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				"MTL_ENABLE_MODULES[sdk=*]" = "";
+				MACOSX_DEPLOYMENT_TARGET = 13.4;
+				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				MTL_HEADER_SEARCH_PATHS = "$(SRCROOT)/**";
-				"MTL_MATH_MODE[sdk=*]" = "";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/**";
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -1262,31 +1170,37 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = "StimuliApp/Supporting Files/StimuliApp.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = P8GZ6AW5TF;
+				ENABLE_APP_SANDBOX = YES;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
+				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = YES;
 				GCC_OPTIMIZATION_LEVEL = 3;
 				INFOPLIST_FILE = "$(SRCROOT)/StimuliApp/Supporting Files/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = StimuliApp;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 1.9;
-				MTL_ENABLE_MODULES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 12.4;
+				MARKETING_VERSION = 2.0.0;
+				MTL_ENABLE_MODULES = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.daggr.StimuliOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SCAN_ALL_SOURCE_FILES_FOR_INCLUDES = YES;
-				SUPPORTS_MACCATALYST = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_INCLUDE_PATHS = "$(SRCROOT)";
 				SWIFT_OBJC_BRIDGING_HEADER = "StimuliApp/Audio/StimuliApp-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = "1,2,6";
 				USER_HEADER_SEARCH_PATHS = "";
 			};
 			name = Debug;
@@ -1298,31 +1212,36 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = "StimuliApp/Supporting Files/StimuliApp.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = P8GZ6AW5TF;
+				ENABLE_APP_SANDBOX = YES;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
+				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = YES;
 				GCC_OPTIMIZATION_LEVEL = 3;
 				INFOPLIST_FILE = "$(SRCROOT)/StimuliApp/Supporting Files/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = StimuliApp;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 1.9;
-				MTL_ENABLE_MODULES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 12.4;
+				MARKETING_VERSION = 2.0.0;
+				MTL_ENABLE_MODULES = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.daggr.StimuliOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SCAN_ALL_SOURCE_FILES_FOR_INCLUDES = YES;
-				SUPPORTS_MACCATALYST = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_INCLUDE_PATHS = "$(SRCROOT)";
 				SWIFT_OBJC_BRIDGING_HEADER = "StimuliApp/Audio/StimuliApp-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = "1,2,6";
 				USER_HEADER_SEARCH_PATHS = "";
 			};
 			name = Release;
@@ -1330,15 +1249,6 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		7471DE5C23BBAB2E00220DCC /* Build configuration list for PBXNativeTarget "MacBundle" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				7471DE5D23BBAB2E00220DCC /* Debug */,
-				7471DE5E23BBAB2E00220DCC /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		9696A68721E3D4F700FE5C56 /* Build configuration list for PBXProject "StimuliAppUoB" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

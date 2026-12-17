@@ -7,7 +7,7 @@ struct SettingsData {
 
     static func makeUserProperty(text: String) -> Property {
 
-        return Property(name: "name",
+        return Property(name: "user",
                         info: Texts.name,
                         text: text)
     }
@@ -151,11 +151,9 @@ struct SettingsData {
                                   unitType: .pixelSize,
                                   float: float)
         
-        #if targetEnvironment(macCatalyst)
-        property.name = "testWindowSize"
-        #endif
         property.float1 = float1
         property.onlyInfo = onlyInfo
         return property
     }
 }
+

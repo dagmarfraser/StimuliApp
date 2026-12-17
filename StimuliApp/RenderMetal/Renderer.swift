@@ -20,10 +20,14 @@ class Renderer: NSObject {
     var dotBuffer1: MTLBuffer?
     var positionsBufferProviders: [PositionsBufferProvider] = []
 
+    // all object kernels + clean + trail
     var objectThreadsPerGroupX: [Int] = Array(repeating: 1, count: Constants.numberOfObjectKernels + 2)
     var objectThreadsPerGroupY: [Int] = Array(repeating: 1, count: Constants.numberOfObjectKernels + 2)
+    
+    var previousFrameSceneName: String = ""
+    var previousFrameTrial: Int = 0
+    var previousFrameTimeInFrames: Int = 0
 
-//    var previousPresentedTime: CFTimeInterval = 0.0
 
 
     init(device: MTLDevice) {
@@ -34,11 +38,8 @@ class Renderer: NSObject {
 
         let library = device.makeDefaultLibrary()
 
-        // Create object pipeline states
-        for stimulus in StimuliType.allCases where stimulus.style != .nonMetal {
-            objectPipelineStates.append(buildPipelineState(device: device,
-                                                           library: library,
-                                                           functionName: stimulus.name))
+        for name in MetalLibrary.stimuli {
+            objectPipelineStates.append(buildPipelineState(device: device, library: library, functionName: name))
         }
         
         // Add clean renderer pipeline state at the standard index
@@ -176,41 +177,27 @@ extension Renderer: MTKViewDelegate {
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
     
     func draw(in view: MTKView) {
-        Flow.shared.frameControl.updateDrawTime(displayRender: displayRender)
-        
+
+        Flow.shared.frameControl.updateDrawTime()
+
         let positionsBufferProvider = positionsBufferProviders[Task.shared.computeNumber]
         _ = positionsBufferProvider.semaphore.wait(timeout: .distantFuture)
-        
-        guard let drawable = view.currentDrawable,
-              let commandBuffer = commandQueue.makeCommandBuffer(),
-              let commandEncoder = commandBuffer.makeComputeCommandEncoder()
-        else { return }
+
+         guard let drawable = view.currentDrawable,
+            let commandBuffer = commandQueue.makeCommandBuffer(),
+            let commandEncoder = commandBuffer.makeComputeCommandEncoder()
+            else { return }
         
         commandBuffer.addCompletedHandler { (_) in
             positionsBufferProvider.semaphore.signal()
         }
-        
-        //        #if targetEnvironment(macCatalyst)
-        //        if #available(macCatalyst 13.4, *) {
-        //            drawable.addPresentedHandler({ [weak self] drawable in
-        //                guard let strongSelf = self else {
-        //                    return
-        //                }
-        //                let presentationDuration = drawable.presentedTime - strongSelf.previousPresentedTime
-        //                print(CACurrentMediaTime(), presentationDuration)
-        //                strongSelf.previousPresentedTime = drawable.presentedTime
-        //            })
-        //        } else {
-        //            // Fallback on earlier versions
-        //        }
-        //        #endif
-        
+
         Flow.shared.frameControl.updateTextureTime(displayRender: displayRender)
         
         _ = displayRender?.update()
         
-        updateObjectTextures()
-        
+        updateObjectTextures()  
+
         var dotPosition = 0
         
         for i in 0 ..< DataTask.metalValues.count {
@@ -249,10 +236,7 @@ extension Renderer: MTKViewDelegate {
                 }
             }
         }
-        
-        Flow.shared.frameControl.updateEncodeTime()
-        
-        
+
         commandEncodeCompute(commandBuffer: commandBuffer,
                              commandEncoder: commandEncoder,
                              positionsBufferProvider: positionsBufferProvider,
@@ -265,21 +249,35 @@ extension Renderer: MTKViewDelegate {
         }
         
         commandEncoder.endEncoding()
-        
-#if targetEnvironment(macCatalyst)
-        commandBuffer.present(drawable)
-#else
+
         if Flow.shared.settings.frameRate == Flow.shared.settings.maximumFrameRate {
             commandBuffer.present(drawable)
         } else {
-            // Calculate presentation time based on current time plus desired duration
-            let presentationTime = CACurrentMediaTime() + Double(Flow.shared.settings.delta) - 0.001
-            commandBuffer.present(drawable, atTime: presentationTime)
+            commandBuffer.present(drawable, afterMinimumDuration: Double(Flow.shared.settings.delta) - 0.001)
         }
-#endif
         
-        Flow.shared.frameControl.updateCommitTime(drawable: drawable)
-        
+        if let displayRender = self.displayRender {
+            let register = !displayRender.inactive
+            let scene = Task.shared.sceneTask
+            let previousScene = Task.shared.previousSceneTask
+            let initScene = Flow.shared.initScene
+
+            drawable.addPresentedHandler { presentedDrawable in
+                Flow.shared.frameControl.updatePresentedTime(register: register,
+                                                             scene: scene,
+                                                             previousScene: previousScene,
+                                                             initScene: initScene,
+                                                             presentedTime: presentedDrawable.presentedTime,
+                                                             previousFrameSceneName: self.previousFrameSceneName,
+                                                             previousFrameTrial: self.previousFrameTrial,
+                                                             previousFrameTimeInFrames: self.previousFrameTimeInFrames)
+            }
+            Flow.shared.initScene = false
+            previousFrameSceneName = Task.shared.sceneTask.name
+            previousFrameTrial = Task.shared.sectionTask.currentTrial + 1
+            previousFrameTimeInFrames = displayRender.timeInFrames
+        }
+
         commandBuffer.commit()
     }
     
@@ -516,3 +514,4 @@ extension Renderer: MTKViewDelegate {
         commandEncoder.dispatchThreadgroups(threadGroups, threadsPerThreadgroup: threadsPerGroup)
     }
 }
+

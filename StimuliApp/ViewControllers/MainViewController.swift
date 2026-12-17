@@ -12,6 +12,13 @@ class MainViewController: UIViewController {
         let svc = SFSafariViewController(url: url)
         present(svc, animated: true, completion: nil)
     }
+    
+    @IBAction func privacyButtonPressed(_ sender: Any) {
+        guard let url = URL(string: "https://www.stimuliapp.com/privacy-policy/") else { return }
+
+        let svc = SFSafariViewController(url: url)
+        present(svc, animated: true, completion: nil)
+    }
 
     @IBAction func brainButtonPressed(_ sender: Any) {
         guard let url = URL(string: "https://braincircuitsbehavior.org") else { return }
@@ -41,7 +48,7 @@ class MainViewController: UIViewController {
         super.viewWillAppear(animated)
         self.navigationController?.setNavigationBarHidden(false, animated: animated)
         self.navigationController?.navigationBar.setValue(true, forKey: "hidesShadow")
-        self.navigationController?.navigationBar.barTintColor = Color.background.toUIColor
+        self.navigationController?.navigationBar.backgroundColor = Color.navigation.toUIColor
         self.tabBarController?.tabBar.isHidden = false
 
         if !Flow.shared.tabBarIsMenu {

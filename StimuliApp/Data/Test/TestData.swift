@@ -12,14 +12,14 @@ struct TestData {
                         text: text)
     }
 
-    static func makeFrameRateProperty(frameRate: Int, selectedValue: Int) -> Property {
+    static func makeFrameRateProperty(frameRate: Int, selected: Int) -> Property {
         if frameRate > 100 {
             return  Property(name: "frameRate",
                              info: Texts.frameRate,
                              propertyType: .select,
                              unitType: .decimal,
                              fixedValues: ["60 Hz", "120 Hz"],
-                             selectedValue: selectedValue)
+                             selectedValue: selected)
         } else {
             let frameProperty = Property(name: "frameRate",
                                     info: Texts.frameRate2,
@@ -48,9 +48,56 @@ struct TestData {
                         fixedValues: FixedGamma.allCases.map({ $0.name }),
                         selectedValue: selected)
     }
+    
+
+    static func makeEyeTrackerProperty(fixedValues: [String], value: String) -> Property {
+        if (fixedValues.contains(value)) {
+            let selected = fixedValues.firstIndex(of: value)!
+            return Property(name: "measureViewingDistance",
+                            info: Texts.eyeTracker,
+                            propertyType: .testEyeTracker,
+                            unitType: .decimal,
+                            fixedValues: fixedValues,
+                            selectedValue: selected)
+        } else {
+            return Property(name: "measureViewingDistance",
+                            info: Texts.eyeTracker,
+                            propertyType: .testEyeTracker,
+                            unitType: .decimal,
+                            fixedValues: fixedValues,
+                            selectedValue: 0)
+        }
+    }
+    
+    static func makeNeonProperty(selected: Int) -> Property {
+        return Property(name: "neonEyeTrackerSync",
+                        info: Texts.neonEyeTracker,
+                        propertyType: .neon,
+                        unitType: .decimal,
+                        fixedValues: FixedNeon.allCases.map({ $0.name }),
+                        selectedValue: selected)
+    }
+    
+    static func makeMarkersProperty(selected: Int) -> Property {
+        return Property(name: "referenceMarkers",
+                        info: Texts.referenceMarkers,
+                        propertyType: .markers,
+                        unitType: .decimal,
+                        fixedValues: FixedMarkers.allCases.map({ $0.name }),
+                        selectedValue: selected)
+    }
+    
+    static func makeLongAudiosProperty(selected: Int) -> Property {
+        return Property(name: "longAudios",
+                        info: Texts.longAudios,
+                        propertyType: .select,
+                        unitType: .decimal,
+                        fixedValues: ["off", "on"],
+                        selectedValue: selected)
+    }
 
     static func makeDistanceProperty(selected: Int) -> Property {
-        let property = Property(name: "viewingDistance",
+        let property = Property(name: "expectedViewingDistance",
                                 info: Texts.viewingDistance,
                                 propertyType: .distance,
                                 unitType: .decimal,
@@ -151,7 +198,122 @@ struct TestData {
 
         property.properties.append(newProperty)
     }
+
+    static func addPropertiesToPositionEyeTracker(property: Property) {
+
+        property.properties = []
+
+        guard let selected = FixedPositionEyeTracker(rawValue: property.string) else { return }
+        switch selected {
+        case .cartesian:
+            let propertyX = Property(name: property.name + "X",
+                                     info: "Horizontal position.",
+                                     propertyType: .select,
+                                     unitType: .decimal,
+                                     fixedValues: UnitType.size.possibleUnits.map({ $0.name }),
+                                     selectedValue: 0)
+            let propertyY = Property(name: property.name + "Y",
+                                     info: "Vertical position.",
+                                     propertyType: .select,
+                                     unitType: .decimal,
+                                     fixedValues: UnitType.size.possibleUnits.map({ $0.name }),
+                                     selectedValue: 0)
+            property.properties.append(propertyX)
+            property.properties.append(propertyY)
+        case .polar:
+            let propertyRadius = Property(name: property.name + "Radius",
+                                          info: "Radius position.",
+                                          propertyType: .select,
+                                          unitType: .decimal,
+                                          fixedValues: UnitType.size.possibleUnits.map({ $0.name }),
+                                          selectedValue: 0)
+            let propertyAngle = Property(name: property.name + "Angle",
+                                         info: "Angle position.",
+                                         propertyType: .select,
+                                         unitType: .decimal,
+                                         fixedValues: UnitType.angle.possibleUnits.map({ $0.name }),
+                                         selectedValue: 0)
+            property.properties.append(propertyRadius)
+            property.properties.append(propertyAngle)
+        }
+    }
+
+
+    static func addPropertiesToEyeTracker(property: Property) {
+        
+        property.properties = []
+        
+        let selected = property.string
+        
+        if selected == "using SeeSo" {
+            let position = Property(name: "position",
+                                    info: """
+                                    The response position, measured in cartesian or polar variables.
+                                    """,
+                                    propertyType: .positionEyeTracker,
+                                    unitType: .decimal,
+                                    fixedValues: FixedPositionEyeTracker.allCases.map({ $0.name }),
+                                    selectedValue: 0)
+            
+            property.properties.append(position)
+        }
+    }
+    
+    static func addPropertiesToNeon(property: Property) {
+        
+        property.properties = []
+        
+        let selected = property.string
+        
+        if selected == "on" {
+            
+            let ip = Property(name: "IP",
+                              info: """
+                                The IP address assigned to the Neon eye tracker within the local network.
+                                """,
+                              text: "192.168.1.1")
+            
+            property.properties.append(ip)
+        }
+    }
+    
+    static func addPropertiesToMarkers(property: Property) {
+        
+        property.properties = []
+        
+        let selected = property.string
+        
+        if selected == "on" {
+            
+            let size = Property(name: "size",
+                                info: "Size of each reference marker (in pixels).",
+                                propertyType: .simpleFloat,
+                                unitType: .positiveIntegerWithoutZero,
+                                float: 60
+            )
+            
+            let horizontalMargin = Property(name: "horizontalMargin",
+                                            info: "Horizontal distance from each marker to the screen edges (in pixels).",
+                                            propertyType: .simpleFloat,
+                                            unitType: .positiveIntegerWithoutZero,
+                                            float: 50
+            )
+            
+            let verticalMargin = Property(name: "verticalMargin",
+                                          info: "Vertical distance from each marker to the screen edges (in pixels).",
+                                          propertyType: .simpleFloat,
+                                          unitType: .positiveIntegerWithoutZero,
+                                          float: 50
+            )
+            
+            property.properties.append(size)
+            property.properties.append(horizontalMargin)
+            property.properties.append(verticalMargin)
+        }
+    }
 }
+
+
 
 enum FixedGamma: String, Codable, CaseIterable {
 
@@ -218,6 +380,65 @@ enum FixedRandomness: String, Codable, CaseIterable {
             return Texts.automaticRandomness
         case .withSeedsRandomness:
             return Texts.withSeedsRandomness
+        }
+    }
+
+    var name: String {
+        return self.rawValue
+    }
+
+}
+
+enum FixedNeon: String, Codable, CaseIterable {
+    
+    case off = "off"
+    case on = "on"
+    
+    var description: String {
+        switch self {
+        case .off:
+            return "off"
+        case .on:
+            return "on"
+        }
+    }
+    
+    var name: String {
+        return self.rawValue
+    }
+}
+
+enum FixedMarkers: String, Codable, CaseIterable {
+    
+    case off = "off"
+    case on = "on"
+    
+    var description: String {
+        switch self {
+        case .off:
+            return "off"
+        case .on:
+            return "on"
+        }
+    }
+    
+    var name: String {
+        return self.rawValue
+    }
+}
+
+
+enum FixedPositionEyeTracker: String, Codable, CaseIterable {
+
+    case cartesian = "cartesian vars"
+    case polar = "polar vars"
+
+    var description: String {
+        switch self {
+        case .cartesian:
+            return "Two independent cartesian variables."
+        case .polar:
+            return "Two independent polar variables."
         }
     }
 
