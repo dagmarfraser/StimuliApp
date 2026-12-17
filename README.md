@@ -13,6 +13,51 @@ StimuliApp is a comprehensive application designed to create psychophysical test
 - **Data Export**: Multiple options for exporting results (email, file system, USB)
 - **Shareable Tests**: Easily export and share tests between devices
 
+## StimuliAppUoB 2.0.0 (University of Birmingham fork)
+
+This is Dagmar Scott Fraser's fork of [marinraf/StimuliApp](https://github.com/marinraf/StimuliApp). It adds enhanced Apple Pencil and touch recording, and real-time trails for path responses. Version 2.0.0 is built on upstream StimuliApp v2.2 (commit `6411ec2`, December 2025). The app's bundle id is `com.daggr.StimuliOS`.
+
+The build used for the Test-Retest paper is pinned as tag [`testretest-v1.0`](https://github.com/dagmarfraser/StimuliApp/releases/tag/testretest-v1.0) (app 1.9, build 1). Do not use 2.0.0 to add data to that study.
+
+### ⚠️ Time recording differs from testretest-v1.0
+
+| | testretest-v1.0 (1.9) | 2.0.0 |
+|---|---|---|
+| Scene start | CPU draw time of the scene's first frame | Time the first frame was actually **presented** on screen. This is about 1–2 frames later and more accurate. |
+| Core CSVs (main, trajectories) | Seconds from scene start | `offset + (1 + slope) × clock`. Without Neon sync this is **Unix-epoch seconds**, not scene-relative. Subtract the exported scene start to get scene-relative times. |
+| Trajectories file name | `<section>-trajectories.csv` | `<section>_trajectories.csv` (renamed upstream) |
+| Enhanced CSV `time_seconds` | Seconds from scene start, 3 decimals (1 ms) | Seconds from the presented scene start, 6 decimals |
+| Enhanced CSV raw time | none | `touch_timestamp`: raw `UITouch.timestamp` (seconds since boot, 6 decimals) |
+| Enhanced CSV `trial` | Scene index (mislabelled) | The real trial. The scene index is in `scene_index`. |
+| Pen-down | First sample of every stroke duplicated (Δt = 0) | Recorded once |
+| Standard trajectories | Downsampled when 12 or more coalesced touches arrived at once | Every coalesced sample kept |
+| Path trials | `respondedInTime` was false on every path trial | The first lift marks the trial as answered, and several strokes are still allowed |
+
+Analyses of the power law use only time differences, so the onset shift does not affect β. Any MATLAB script that reads absolute times from the core CSVs, or the old enhanced columns, must be updated before it reads 2.0.0 data.
+
+**Enhanced CSV columns (2.0.0):** `scene_index, scene_name, trial, touch_index, time_seconds, touch_timestamp, x, y, force, altitude_angle, azimuth_angle, azimuth_x, azimuth_y, touch_type`. `x` and `y` are UIKit points, with the origin at the top left and y pointing down. The trajectories CSV uses response units from the centre, with y pointing up.
+
+### Taken from upstream v2.2
+
+- Presented-time scene onset
+- Raw touch timestamps
+- Fix to the hit test for rotated objects
+- `stopAudio(forceStop:)` fix
+- SceneDelegate and macOS fixes
+- User-device (viewing) distance in every scene
+- Circular grating stimulus
+- Calibration screen
+
+**Eye tracking (SeeSo/ARKit) and Neon sync:** the code is included, but everything is off by default. The SeeSo SDK is not part of this project, so SeeSo is not compiled. ARKit eye tracking and Neon sync run only if a test turns them on.
+
+### Desiderata (planned, not yet built)
+
+- **iOS MIDI timing sync, out and in**: send MIDI events at scene and stimulus onsets, and timestamp incoming MIDI events on the same clock as touches, so the app can sync with external recording systems.
+- **Huh & Sejnowski shapes**: a new "curve" stimulus drawing the pure-frequency curves of Huh & Sejnowski (2015, *PNAS* 112, E3950), where log curvature is a sinusoid in the tangent angle (parameters ν, ε, orientation). The target path is exported for the MATLAB shapes pipeline.
+- **Metronome dot**: a dot that moves along the curve with v = g·κ^(−β), where β can be 0, 1/3, a user value or the H&S prediction β(ν). The period is snapped to whole frames, and a `<section>-metronome.csv` logs which frames were actually presented.
+- **Trace display modes**: a per-scene `traceMode` (`full`, `fading` by time, `dotOnly`, `hidden`) with width, colour and marker settings. Recording is identical in every mode, and the trial's mode is written to the results. These modes replace the current trail renderer.
+- **Optional eye tracking**: make the upstream ARKit or SeeSo eye tracking an opt-in feature, documented for UoB studies.
+
 ## Recent Enhancements (2025)
 
 - **File Export System**: Direct export of results to the file system
@@ -92,16 +137,17 @@ StimuliApp is a comprehensive application designed to create psychophysical test
 
 ## Requirements
 
-- iOS 11.0+ / iPadOS 11.0+
-- Xcode 11.0+
+- iOS 16.6+ / iPadOS 16.6+
+- Xcode 27 or later, with the Metal Toolchain component installed (`xcodebuild -downloadComponent MetalToolchain`)
+- A real iPhone or iPad. From 2.0.0 the app does not build for the Simulator, because the presented-time APIs it uses do not exist there.
 
 ## Installation
 
 The project doesn't have external dependencies. To get started:
 
 1. Clone the repository
-2. Open `StimuliApp.xcodeproj` or `StimuliAppUoB.xcodeproj`
-3. Run the app (`cmd + R`)
+2. Open `StimuliAppUoB.xcodeproj`
+3. Choose a connected iPad as the run destination, and run the app (`cmd + R`)
 
 ## Using Results Export
 
