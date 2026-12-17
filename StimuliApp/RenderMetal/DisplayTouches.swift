@@ -201,16 +201,12 @@ extension DisplayRender {
                         )
                         Task.shared.userResponse.enhancedTouchData.append(enhancedData)
                         
-                        // Only record a subset of points for the standard data (for performance reasons)
-                        // This doesn't affect the enhanced data which has all points
-                        let strideForRegularData = max(1, touchCount / 6)  // Downsample regular data
-                        if i % strideForRegularData == 0 {
-                            Task.shared.userResponse.xTouches.append(x)
-                            Task.shared.userResponse.yTouches.append(y)
-                            Task.shared.userResponse.radiusTouches.append(polar.radius)
-                            Task.shared.userResponse.angleTouches.append(polar.angle)
-                            Task.shared.userResponse.clocks.append(time)
-                        }
+                        // Record every coalesced sample in the standard data too (no downsampling)
+                        Task.shared.userResponse.xTouches.append(x)
+                        Task.shared.userResponse.yTouches.append(y)
+                        Task.shared.userResponse.radiusTouches.append(polar.radius)
+                        Task.shared.userResponse.angleTouches.append(polar.angle)
+                        Task.shared.userResponse.clocks.append(time)
                     }
                     
                     // Always include the most recent touch point for visualization
@@ -332,6 +328,12 @@ extension DisplayRender {
             
             // Record lift time
             Task.shared.userResponse.liftClock = touch.timestamp - Flow.shared.frameControl.initSceneTime
+
+            // Mark the trial as answered (so respondedInTime is not set to false),
+            // but leave responded = false so several strokes can still be drawn
+            if Task.shared.userResponse.string == nil {
+                Task.shared.userResponse.string = "path"
+            }
             
             // Clear the trails when stylus is lifted
             // clearTrails()
@@ -456,8 +458,8 @@ extension DisplayRender {
         Task.shared.userResponse.radiusTouches.append(polar.radius)
         Task.shared.userResponse.angleTouches.append(polar.angle)
         Task.shared.userResponse.clocks.append(touchInView.time)
-        Task.shared.userResponse.enhancedTouchData.append(touchInView.enhancedData)
-        
+        // enhancedData for this sample is already appended in touchesBegan
+
         // Use the batch processing method instead of individual point processing
         // This is more efficient for initial touch events
         processTrailPointBatch([SIMD2<Float>(touchInView.realX, touchInView.realY)])

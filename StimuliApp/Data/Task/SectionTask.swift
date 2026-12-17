@@ -606,11 +606,12 @@ class SectionTask {
         // Generate enhanced touch data
         var csv2 = ""
         let enhancedHeaders = [
-            "trial",
+            "scene_index",
             "scene_name",
-            "response_index",
+            "trial",
             "touch_index",
             "time_seconds",
+            "touch_timestamp",
             "x",
             "y",
             "force",
@@ -624,7 +625,7 @@ class SectionTask {
         // In SectionTask.swift, in calculateResultInfo():
         var enhancedData: [String] = []
 
-        for (trialIndex, sceneTask) in sceneTasks.enumerated() {
+        for (sceneIndex, sceneTask) in sceneTasks.enumerated() {
             for (responseIndex, response) in sceneTask.userResponses.enumerated() {
                 let touchData = response.enhancedTouchData
                 if !touchData.isEmpty {
@@ -633,11 +634,12 @@ class SectionTask {
                         let timeInSeconds = touch.getTimeInSeconds(relativeTo: sceneTask.realStartTime[responseIndex])
                         
                         let row = [
-                            String(trialIndex + 1),
+                            String(sceneIndex + 1),
                             sceneTask.name,
                             String(responseIndex + 1),
                             String(touchIndex + 1),
-                            String(format: "%.3f", timeInSeconds),
+                            String(format: "%.6f", timeInSeconds),
+                            String(format: "%.6f", touch.timestamp),
                             String(format: "%.1f", touch.position.x),
                             String(format: "%.1f", touch.position.y),
                             String(format: "%.3f", touch.force),
